@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>홈 | 가인세무회계</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans KR', 'Malgun Gothic', '맑은 고딕', sans-serif;
+      color: #222;
+      background: #f5f7fb;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+    img { max-width: 100%; display: block; }
+
+    /* ===== COLORS (HomeTax palette) ===== */
+    :root {
+      --primary:   #003087;
+      --primary-d: #002166;
+      --accent:    #1565c0;
+      --accent2:   #1976d2;
+      --light-bg:  #eaf0fb;
+      --border:    #d0ddf5;
+      --text-dark: #1a2340;
+      --text-mid:  #4a5568;
+      --text-light:#718096;
+      --white:     #ffffff;
+      --gold:      #e8a000;
+    }
+
+    /* ===== TOP BAR ===== */
+    .top-bar {
+      background: var(--primary-d);
+      color: rgba(255,255,255,0.8);
+      font-size: 12px;
+      padding: 6px 0;
+    }
+    .top-bar .inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 20px;
+      display: flex; justify-content: flex-end; gap: 18px;
+      align-items: center;
+    }
+    .top-bar a { color: rgba(255,255,255,0.8); }
+    .top-bar a:hover { color: #fff; }
+
+    /* ===== HEADER ===== */
+    header {
+      background: var(--primary);
+      position: sticky; top: 0; z-index: 1000;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+    .header-inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 70px;
+    }
+    .logo-area { display: flex; align-items: center; gap: 16px; }
+    .logo-icon {
+      height: 56px; width: auto;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .logo-icon img {
+      height: 100%; width: auto; object-fit: contain; display: block;
+    }
+    .logo-text { color: #fff; }
+    .logo-text strong {
+      display: block; font-size: 20px; font-weight: 700; letter-spacing: -0.5px;
+    }
+    .logo-text span { font-size: 11px; opacity: 0.8; letter-spacing: 0.5px; }
+
+    /* ===== NAV ===== */
+    nav ul {
+      display: flex; gap: 2px;
+    }
+    nav ul li a {
+      display: block; padding: 10px 20px;
+      color: rgba(255,255,255,0.9);
+      font-size: 14px; font-weight: 500;
+      border-radius: 4px;
+      transition: background 0.2s, color 0.2s;
+    }
+    nav ul li a:hover,
+    nav ul li a.active {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+    }
+    .nav-cta a {
+      background: var(--gold) !important;
+      color: #fff !important;
+      font-weight: 600 !important;
+      border-radius: 4px;
+    }
+    .nav-cta a:hover { opacity: 0.9; }
+    .nav-client a { border: 1px solid rgba(255,255,255,.65); color: #fff; }
+    .nav-client a:hover { background: rgba(255,255,255,.2); }
+    .mobile-client-link { display:none; background:#002166; color:#fff; padding:11px 20px; text-align:center; font-size:14px; font-weight:600; }
+    @media(max-width:600px){ .mobile-client-link{display:block;} }
+
+    /* ===== HERO ===== */
+    #home {
+      background: linear-gradient(135deg, var(--primary-d) 0%, var(--accent) 100%);
+      color: #fff; padding: 90px 20px 80px;
+      position: relative; overflow: hidden;
+    }
+    #home::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .hero-inner {
+      max-width: 1200px; margin: 0 auto;
+      position: relative; z-index: 1;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 40px;
+    }
+    .hero-text { flex: 1; }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 5px 14px; border-radius: 20px;
+      font-size: 12px; letter-spacing: 1px;
+      text-transform: uppercase; margin-bottom: 20px;
+    }
+    .hero-text h1 {
+      font-size: 42px; font-weight: 700; line-height: 1.25;
+      letter-spacing: -1px; margin-bottom: 18px;
+    }
+    .hero-text h1 em {
+      font-style: normal;
+      color: var(--gold);
+      border-bottom: 3px solid var(--gold);
+    }
+    .hero-text p {
+      font-size: 16px; opacity: 0.88; margin-bottom: 32px;
+      max-width: 520px; line-height: 1.8;
+    }
+    .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--gold); color: #fff;
+      padding: 14px 30px; border-radius: 6px;
+      font-weight: 600; font-size: 15px;
+      transition: opacity 0.2s, transform 0.15s;
+      display: inline-block;
+    }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent;
+      border: 2px solid rgba(255,255,255,0.6);
+      color: #fff; padding: 14px 30px; border-radius: 6px;
+      font-weight: 500; font-size: 15px;
+      transition: border-color 0.2s, background 0.2s;
+      display: inline-block;
+    }
+    .btn-outline:hover {
+      border-color: #fff;
+      background: rgba(255,255,255,0.1);
+    }
+    .hero-card {
+      flex-shrink: 0;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 16px; padding: 32px 28px;
+      min-width: 280px;
+    }
+    .hero-card h3 {
+      font-size: 13px; opacity: 0.7; letter-spacing: 1px;
+      text-transform: uppercase; margin-bottom: 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 12px;
+    }
+    .hero-info-item {
+      display: flex; gap: 12px; align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .info-icon {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; flex-shrink: 0; margin-top: 2px;
+    }
+    .info-label { font-size: 11px; opacity: 0.7; margin-bottom: 2px; }
+    .info-val { font-size: 14px; font-weight: 500; }
+
+    /* ===== SECTION COMMON ===== */
+    section { padding: 80px 20px; }
+    .section-inner { max-width: 1200px; margin: 0 auto; }
+    .section-title {
+      text-align: center; margin-bottom: 50px;
+    }
+    .section-title .label {
+      display: inline-block;
+      background: var(--light-bg); color: var(--accent);
+      font-size: 12px; font-weight: 600; letter-spacing: 1.5px;
+      text-transform: uppercase; padding: 5px 14px;
+      border-radius: 20px; margin-bottom: 12px;
+    }
+    .section-title h2 {
+      font-size: 30px; font-weight: 700; color: var(--text-dark);
+      letter-spacing: -0.5px; margin-bottom: 10px;
+    }
+    .section-title p {
+      color: var(--text-mid); font-size: 15px; line-height: 1.7;
+    }
+
+    /* ===== QUICK LINKS BAR ===== */
+    .quick-bar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0;
+    }
+    .quick-bar .inner {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(4,1fr);
+    }
+    .quick-item {
+      display: flex; align-items: center; gap: 14px;
+      padding: 22px 24px; border-right: 1px solid var(--border);
+      cursor: pointer; transition: background 0.2s;
+    }
+    .quick-item:last-child { border-right: none; }
+    .quick-item:hover { background: var(--light-bg); }
+    .quick-icon {
+      width: 48px; height: 48px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
+    }
+    .qi-blue  { background: #e3eeff; }
+    .qi-green { background: #e3f6ee; }
+    .qi-orange{ background: #fff3e0; }
+    .qi-purple{ background: #f0e8ff; }
+    .quick-txt strong { display: block; font-size: 14px; font-weight: 600; color: var(--text-dark); }
+    .quick-txt span   { font-size: 12px; color: var(--text-light); }
+
+    /* ===== SERVICES ===== */
+    #services { background: var(--white); }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 22px;
+    }
+    .service-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px; padding: 28px 24px;
+      transition: box-shadow 0.2s, border-color 0.2s, transform 0.2s;
+      position: relative; overflow: hidden;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--accent2));
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.3s;
+    }
+    .service-card:hover {
+      box-shadow: 0 6px 24px rgba(0,48,135,0.12);
+      border-color: #b3c8ef;
+      transform: translateY(-2px);
+    }
+    .service-card:hover::before { transform: scaleX(1); }
+    .service-num {
+      font-size: 11px; font-weight: 700; color: var(--accent2);
+      letter-spacing: 1px; margin-bottom: 10px; opacity: 0.6;
+    }
+    .service-card h3 {
+      font-size: 17px; font-weight: 700; color: var(--text-dark);
+      margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+    }
+    .service-card h3 .icon { font-size: 20px; }
+    .service-card p { font-size: 13.5px; color: var(--text-mid); line-height: 1.75; }
+
+    /* ===== ABOUT ===== */
+    #about { background: var(--light-bg); }
+    .about-wrap {
+      display: flex; align-items: flex-start;
+    }
+    .about-content { flex: 1; max-width: 760px; }
+    .about-content h2 {
+      font-size: 26px; font-weight: 700; color: var(--text-dark);
+      margin-bottom: 6px; letter-spacing: -0.5px;
+    }
+    .about-content .subtitle {
+      color: var(--accent); font-size: 14px; font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .about-content p {
+      color: var(--text-mid); font-size: 14.5px; line-height: 1.85;
+      margin-bottom: 28px;
+    }
+    .about-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+    .tag {
+      background: var(--white);
+      border: 1px solid var(--border);
+      padding: 6px 14px; border-radius: 20px;
+      font-size: 12px; font-weight: 500; color: var(--accent);
+    }
+    .about-contact-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    }
+    .contact-item {
+      background: var(--white); border-radius: 10px; padding: 16px 18px;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; gap: 14px;
+    }
+    .contact-item .c-icon {
+      font-size: 22px; flex-shrink: 0;
+      width: 42px; height: 42px;
+      background: var(--light-bg); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .contact-item .c-label { font-size: 11px; color: var(--text-light); margin-bottom: 3px; }
+    .contact-item .c-val { font-size: 14px; font-weight: 600; color: var(--text-dark); }
+
+    /* ===== LOCATION ===== */
+    #location { background: var(--white); }
+    .location-wrap {
+      display: flex; gap: 50px; align-items: flex-start;
+    }
+    .map-area {
+      flex: 1; min-height: 280px;
+      background: linear-gradient(135deg, #e3eeff, #d4e5ff);
+      border-radius: 14px; border: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 16px;
+      color: var(--accent); padding: 30px;
+    }
+    .map-icon { font-size: 52px; }
+    .map-area p { font-size: 14px; text-align: center; color: var(--text-mid); }
+    .map-btn {
+      display: inline-block;
+      background: var(--primary); color: #fff;
+      padding: 10px 22px; border-radius: 6px;
+      font-size: 13px; font-weight: 600;
+      transition: background 0.2s;
+    }
+    .map-btn:hover { background: var(--primary-d); }
+    .location-info { flex-shrink: 0; width: 340px; }
+    .location-info h3 {
+      font-size: 18px; font-weight: 700; color: var(--text-dark);
+      margin-bottom: 22px; padding-bottom: 14px;
+      border-bottom: 2px solid var(--primary);
+    }
+    .loc-row {
+      display: flex; gap: 14px; align-items: flex-start;
+      margin-bottom: 18px; padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .loc-row:last-child { border-bottom: none; margin-bottom: 0; }
+    .loc-badge {
+      background: var(--light-bg); color: var(--accent);
+      font-size: 11px; font-weight: 600; padding: 4px 10px;
+      border-radius: 4px; white-space: nowrap; margin-top: 2px;
+    }
+    .loc-val { font-size: 14px; color: var(--text-dark); line-height: 1.6; }
+    .loc-sub { font-size: 12px; color: var(--text-light); margin-top: 3px; }
+
+    /* ===== INQUIRY ===== */
+    #inquiry { background: var(--light-bg); }
+    .inquiry-wrap {
+      display: grid; grid-template-columns: 1fr 2fr; gap: 50px;
+    }
+    .inquiry-info h3 {
+      font-size: 20px; font-weight: 700; color: var(--text-dark);
+      margin-bottom: 14px; letter-spacing: -0.3px;
+    }
+    .inquiry-info p {
+      font-size: 14px; color: var(--text-mid); line-height: 1.8;
+      margin-bottom: 24px;
+    }
+    .inq-notice {
+      background: var(--white); border-radius: 10px; padding: 18px;
+      border-left: 4px solid var(--primary);
+    }
+    .inq-notice p {
+      font-size: 13px; color: var(--text-mid);
+      margin-bottom: 0;
+    }
+    .inq-notice strong { color: var(--primary); }
+    .inquiry-form-box {
+      background: var(--white); border-radius: 14px; padding: 36px 32px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0,48,135,0.06);
+    }
+    .form-row { margin-bottom: 20px; }
+    .form-row label {
+      display: block; font-size: 13px; font-weight: 600;
+      color: var(--text-dark); margin-bottom: 7px;
+    }
+    .form-row label .req { color: #e53e3e; margin-left: 3px; }
+    .form-row input,
+    .form-row select,
+    .form-row textarea {
+      width: 100%; padding: 12px 14px;
+      border: 1px solid var(--border); border-radius: 8px;
+      font-family: inherit; font-size: 14px;
+      color: var(--text-dark); background: #fff;
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-row input:focus,
+    .form-row select:focus,
+    .form-row textarea:focus {
+      border-color: var(--accent2);
+      box-shadow: 0 0 0 3px rgba(25,118,210,0.1);
+    }
+    .form-row textarea { resize: vertical; min-height: 140px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-check {
+      display: flex; align-items: flex-start; gap: 10px;
+      margin-bottom: 20px;
+    }
+    .form-check input[type="checkbox"] {
+      width: auto; margin-top: 3px; flex-shrink: 0;
+    }
+    .form-check label {
+      font-size: 13px; color: var(--text-mid); cursor: pointer;
+    }
+    .form-check label a { color: var(--accent); text-decoration: underline; }
+    .submit-btn {
+      width: 100%; padding: 15px;
+      background: var(--primary); color: #fff;
+      font-size: 15px; font-weight: 700;
+      border: none; border-radius: 8px; cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s, transform 0.15s;
+      letter-spacing: 0.5px;
+    }
+    .submit-btn:hover {
+      background: var(--primary-d); transform: translateY(-1px);
+    }
+    .submit-btn:active { transform: none; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--text-dark); color: rgba(255,255,255,0.65);
+      padding: 50px 20px 30px;
+    }
+    .footer-inner {
+      max-width: 1200px; margin: 0 auto;
+    }
+    .footer-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 40px; margin-bottom: 36px; padding-bottom: 36px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .footer-brand .f-logo {
+      font-size: 20px; font-weight: 700; color: #fff;
+      margin-bottom: 8px;
+    }
+    .footer-brand p { font-size: 13px; line-height: 1.7; }
+    .footer-links h4 {
+      color: #fff; font-size: 13px; font-weight: 600;
+      margin-bottom: 14px; letter-spacing: 0.5px;
+    }
+    .footer-links ul li { margin-bottom: 8px; }
+    .footer-links ul li a {
+      font-size: 13px; color: rgba(255,255,255,0.6);
+      transition: color 0.2s;
+    }
+    .footer-links ul li a:hover { color: #fff; }
+    .footer-contact { font-size: 13px; line-height: 2; }
+    .footer-contact a { color: rgba(255,255,255,0.8); }
+    .footer-contact a:hover { color: #fff; }
+    .footer-bottom {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .footer-bottom p { font-size: 12px; }
+    .footer-bottom .reg { font-size: 12px; color: rgba(255,255,255,0.4); }
+
+    /* ===== TOAST (submit feedback) ===== */
+    #toast {
+      position: fixed; bottom: 30px; right: 30px;
+      background: #1a7f4b; color: #fff;
+      padding: 16px 24px; border-radius: 10px;
+      font-size: 14px; font-weight: 500;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.2);
+      transform: translateY(80px); opacity: 0;
+      transition: all 0.35s cubic-bezier(.34,1.56,.64,1);
+      z-index: 9999;
+    }
+    #toast.show { transform: none; opacity: 1; }
+
+    /* ===== SCROLL TOP ===== */
+    #scrollTop {
+      position: fixed; bottom: 30px; left: 30px;
+      width: 42px; height: 42px;
+      background: var(--primary); color: #fff;
+      border-radius: 50%; border: none; cursor: pointer;
+      font-size: 18px; display: flex; align-items: center; justify-content: center;
+      opacity: 0; transform: translateY(10px);
+      transition: all 0.3s;
+      box-shadow: 0 4px 12px rgba(0,48,135,0.3);
+      z-index: 999;
+    }
+    #scrollTop.show { opacity: 1; transform: none; }
+    #scrollTop:hover { background: var(--primary-d); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .hero-inner { flex-direction: column; }
+      .hero-card { width: 100%; min-width: unset; }
+      .about-wrap { flex-direction: column; }
+      .about-contact-grid { grid-template-columns: 1fr; }
+      .location-wrap { flex-direction: column; }
+      .location-info { width: 100%; }
+      .inquiry-wrap { grid-template-columns: 1fr; }
+      .quick-bar .inner { grid-template-columns: 1fr 1fr; }
+      .quick-item:nth-child(2) { border-right: none; }
+      .footer-top { flex-direction: column; }
+    }
+    @media (max-width: 600px) {
+      .header-inner { height: 58px; }
+      nav { display: none; }
+      .hero-text h1 { font-size: 28px; }
+      .services-grid { grid-template-columns: 1fr; }
+      .quick-bar .inner { grid-template-columns: 1fr; }
+      .quick-item { border-right: none; border-bottom: 1px solid var(--border); }
+      .form-grid { grid-template-columns: 1fr; }
+      .inquiry-form-box { padding: 24px 18px; }
+    }
+  </style>
+</head><style>
+/* 독립 페이지 네비게이션과 모바일 접근성 */
+@media(max-width:800px){.header-inner{height:auto;min-height:70px;flex-wrap:wrap;padding-top:9px;padding-bottom:9px;gap:7px}nav{display:block!important;width:100%;overflow-x:auto}nav ul{display:flex;flex-wrap:nowrap;white-space:nowrap;gap:2px}nav ul li a{padding:8px 11px;font-size:12px}.logo-icon{height:40px}.logo-text strong{font-size:17px}.logo-text span{font-size:9px}}
+.page-intro{background:linear-gradient(135deg,#002166,#1565c0);color:white;padding:55px 20px;text-align:center}.page-intro h1{font-size:32px;margin-bottom:8px}.page-intro p{opacity:.85}
+</style>
+<body>
+<div class="top-bar">
+<div class="inner">
+<span>대표 세무사: 이상문</span>
+<a class="" href="mailto:gaintax@taxinside.co.kr">gaintax@taxinside.co.kr</a>
+<a class="" href="tel:0246616850">📞 02-461-6850</a>
+</div>
+</div>
+<header>
+<div class="header-inner">
+<a class="logo-area" href="index.html">
+<div class="logo-icon">
+<img alt="가인세무회계 로고" onerror="this.parentElement.innerHTML='稅'; this.parentElement.style.background='var(--gold)'; this.parentElement.style.color='#fff'; this.parentElement.style.fontSize='22px'; this.parentElement.style.fontWeight='700'; this.parentElement.style.justifyContent='center';" src="logo.png"/>
+</div>
+<div class="logo-text">
+<strong>가인세무회계</strong>
+<span>GAIN TAX ACCOUNTING OFFICE</span>
+</div>
+</a>
+<nav>
+<ul>
+<li><a class="active" href="index.html">홈</a></li>
+<li><a class="" href="services.html">서비스</a></li>
+<li><a class="" href="about.html">세무사 인사말</a></li>
+<li><a class="" href="location.html">오시는 길</a></li>
+<li class="nav-client"><a class="" href="client.html">거래처 전용</a></li>
+<li class="nav-cta"><a class="" href="index.html#inquiry">무료 상담 신청</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<section id="home">
+<div class="hero-inner">
+<div class="hero-text">
+<div class="hero-badge">가인세무회계  |  전문 세무 서비스</div>
+<h1>믿을 수 있는<br/><em>세무 파트너</em><br/>가인세무회계</h1>
+<p>기장대리부터 세무조사 대응, 법인전환, 벤처기업 인증까지<br/>복잡한 세무 문제를 전문 세무사가 직접 해결해드립니다.</p>
+<div class="hero-btns">
+<a class="btn-primary" href="index.html#inquiry">무료 상담 신청 →</a>
+<a class="btn-outline" href="services.html">서비스 살펴보기</a>
+<a class="btn-outline" href="client.html">거래처 전용 →</a>
+</div>
+</div>
+<div class="hero-card">
+<h3>📍 기본 연락처 정보</h3>
+<div class="hero-info-item">
+<div class="info-icon">🏢</div>
+<div>
+<div class="info-label">사무소</div>
+<div class="info-val">가인세무회계</div>
+</div>
+</div>
+<div class="hero-info-item">
+<div class="info-icon">📞</div>
+<div>
+<div class="info-label">전화</div>
+<div class="info-val">02-461-6850</div>
+</div>
+</div>
+<div class="hero-info-item">
+<div class="info-icon">📠</div>
+<div>
+<div class="info-label">팩스</div>
+<div class="info-val">02-461-6843</div>
+</div>
+</div>
+<div class="hero-info-item">
+<div class="info-icon">✉️</div>
+<div>
+<div class="info-label">이메일</div>
+<div class="info-val">gaintax@taxinside.co.kr</div>
+</div>
+</div>
+<div class="hero-info-item">
+<div class="info-icon">📍</div>
+<div>
+<div class="info-label">주소</div>
+<div class="info-val">성수아카데타워 1613호<br/>서울 성동구 성수이로 118</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<div class="quick-bar">
+<div class="inner">
+<a class="quick-item" href="index.html#inquiry">
+<div class="quick-icon qi-blue">📝</div>
+<div class="quick-txt">
+<strong>상담 신청</strong>
+<span>온라인으로 간편하게</span>
+</div>
+</a>
+<a class="quick-item" href="services.html">
+<div class="quick-icon qi-green">📊</div>
+<div class="quick-txt">
+<strong>기장대리</strong>
+<span>재무·세무 기장 서비스</span>
+</div>
+</a>
+<a class="quick-item" href="services.html">
+<div class="quick-icon qi-orange">🏢</div>
+<div class="quick-txt">
+<strong>법인전환</strong>
+<span>개인→법인 절세 전략</span>
+</div>
+</a>
+<a class="quick-item" href="location.html">
+<div class="quick-icon qi-purple">🗺️</div>
+<div class="quick-txt">
+<strong>오시는 길</strong>
+<span>서울 성동구 성수동</span>
+</div>
+</a>
+</div>
+</div>
+<section id="inquiry">
+<div class="section-inner">
+<div class="section-title">
+<div class="label">INQUIRY</div>
+<h2>상담 문의</h2>
+<p>세무 관련 궁금한 사항을 남겨주시면 빠르게 연락드립니다</p>
+</div>
+<div class="inquiry-wrap">
+<div class="inquiry-info">
+<h3>온라인 상담 접수</h3>
+<p>
+          세무 문제에 대해 부담 없이 문의해 주세요.<br/>
+          내용을 검토한 후 담당 세무사가 직접 연락드립니다.
+        </p>
+<div class="inq-notice">
+<p>
+<strong>📌 안내사항</strong><br/>
+            접수 후 평균 <strong>1~2 영업일</strong> 내 회신드립니다.<br/><br/>
+            긴급한 사항은 전화로 연락 주시기 바랍니다.<br/>
+<strong>☎ 02-461-6850</strong><br/><br/>
+            이메일: <strong>gaintax@taxinside.co.kr</strong>
+</p>
+</div>
+</div>
+<div class="inquiry-form-box">
+<form id="inquiryForm" onsubmit="handleSubmit(event)">
+<div class="form-grid">
+<div class="form-row">
+<label>성함 <span class="req">*</span></label>
+<input id="name" placeholder="홍길동" required="" type="text"/>
+</div>
+<div class="form-row">
+<label>연락처 <span class="req">*</span></label>
+<input id="phone" placeholder="010-0000-0000" required="" type="tel"/>
+</div>
+</div>
+<div class="form-row">
+<label>이메일</label>
+<input id="email" placeholder="example@email.com" type="email"/>
+</div>
+<div class="form-row">
+<label>상담 분야 <span class="req">*</span></label>
+<select id="category" required="">
+<option value="">-- 상담 분야를 선택해 주세요 --</option>
+<option value="기장대리">기장대리</option>
+<option value="세무조정">세무조정</option>
+<option value="세무상담">세무상담 (일반)</option>
+<option value="벤처기업">벤처기업 인증</option>
+<option value="법인전환">법인전환</option>
+<option value="조세불복">조세불복</option>
+<option value="경영자문">경영자문</option>
+<option value="기타">기타</option>
+</select>
+</div>
+<div class="form-row">
+<label>제목 <span class="req">*</span></label>
+<input id="subject" placeholder="문의 제목을 입력하세요" required="" type="text"/>
+</div>
+<div class="form-row">
+<label>문의 내용 <span class="req">*</span></label>
+<textarea id="message" placeholder="궁금하신 점이나 상황을 자유롭게 작성해 주세요." required=""></textarea>
+</div>
+<div class="form-check">
+<input id="privacy" required="" type="checkbox"/>
+<label for="privacy">개인정보 수집 및 이용에 동의합니다. (성함, 연락처, 이메일을 상담 회신 목적으로만 사용합니다)</label>
+</div>
+<button class="submit-btn" type="submit">📨  상담 신청하기</button>
+</form>
+</div>
+</div>
+</div>
+</section>
+<div aria-live="polite" id="toast" role="status"></div>
+<button id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">▲</button>
+<footer>
+<div class="footer-inner">
+<div class="footer-top">
+<div class="footer-brand">
+<div class="f-logo">가인세무회계</div>
+<p>대표 세무사 이상문<br/>
+        서울특별시 성동구 성수이로 118 성수아카데타워 1613호 (04797)<br/>
+        사업자등록번호는 별도 문의 바랍니다.</p>
+</div>
+<div class="footer-links">
+<h4>바로가기</h4>
+<ul>
+<li><a href="index.html">홈</a></li>
+<li><a href="services.html">서비스 안내</a></li>
+<li><a href="about.html">세무사 인사말</a></li>
+<li><a href="location.html">오시는 길</a></li>
+<li><a href="index.html#inquiry">상담 문의</a></li>
+<li><a href="client.html">거래처 전용</a></li>
+</ul>
+</div>
+<div class="footer-contact">
+<h4 style="color:#fff;font-size:13px;font-weight:600;margin-bottom:14px;letter-spacing:0.5px;">연락처</h4>
+<div>📞  <a href="tel:0246616850">02-461-6850</a></div>
+<div>📠  02-461-6843</div>
+<div>✉️  <a href="mailto:gaintax@taxinside.co.kr">gaintax@taxinside.co.kr</a></div>
+<div>🕐  평일 09:00 – 18:00</div>
+</div>
+</div>
+<div class="footer-bottom">
+<p>© 2025 가인세무회계. All Rights Reserved.</p>
+<p class="reg">세무사 이상문 | 한국세무사회 등록</p>
+</div>
+</div>
+</footer>
+<script>
+window.addEventListener('scroll',()=>{const b=document.getElementById('scrollTop');if(b)b.classList.toggle('show',window.scrollY>400);});
+function handleSubmit(e){
+ e.preventDefault();const val=id=>document.getElementById(id).value.trim();
+ const subject='[홈페이지 상담] '+val('subject');
+ const body=['성함: '+val('name'),'연락처: '+val('phone'),'이메일: '+(val('email')||'미기재'),'상담 분야: '+val('category'),'','문의 내용:',val('message')].join('\n');
+ const toast=document.getElementById('toast');toast.textContent='이메일 작성 창이 열립니다. 이메일 앱에서 보내기를 눌러야 접수됩니다.';toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),6500);
+ window.location.href='mailto:gaintax@taxinside.co.kr?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+}
+</script>
+</body></html>
