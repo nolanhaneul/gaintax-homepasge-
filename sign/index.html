@@ -197,10 +197,25 @@ input.pre,select.pre{background:#f3f7ff}
   <div class="card done">
     <div class="ok">✅</div>
     <h2 style="justify-content:center">서명이 완료되었습니다</h2>
-    <p>아래 버튼을 눌러 <b>카카오톡으로 가인세무회계에 PDF를 보내주세요.</b></p>
-    <button class="btn pri" onclick="sharePdf()">카톡 등으로 보내기</button>
-    <button class="btn sec" onclick="downloadPdf()">PDF 내려받기</button>
-    <p class="hint">'보내기'가 안 되면 PDF를 내려받은 뒤 카톡 대화방에서 파일로 첨부해 주세요.</p>
+    <div id="mobileDone">
+      <p>아래 버튼을 눌러 <b>카카오톡으로 가인세무회계에 PDF를 보내주세요.</b></p>
+      <button class="btn pri" onclick="sharePdf()">카톡 등으로 보내기</button>
+      <button class="btn sec" onclick="downloadPdf()">PDF 내려받기</button>
+      <p class="hint">'보내기'가 안 되면 PDF를 내려받은 뒤 카톡 대화방에서 파일로 첨부해 주세요.</p>
+    </div>
+    <div id="pcDone" style="display:none">
+      <p><b>PDF를 저장한 뒤 카카오톡으로 가인세무회계에 보내주세요.</b></p>
+      <button class="btn pri" onclick="downloadPdf();pcGuide.style.display='block'">PDF 저장하기</button>
+      <div id="pcGuide" class="summary" style="display:none;text-align:left;margin-top:12px">
+        <b>PDF가 저장되었습니다.</b> (보통 '다운로드' 폴더)<br>
+        파일 이름: <span id="pcName"></span><br><br>
+        카카오톡 PC에서 보내는 방법<br>
+        ① 링크를 받은 카톡 대화방을 엽니다.<br>
+        ② 저장된 PDF 파일을 대화방 창에 <b>끌어다 놓거나</b>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;입력창 왼쪽 <b>클립(파일 전송) 버튼</b>을 눌러 선택합니다.
+      </div>
+      <p class="hint">휴대폰에서 링크를 열면 '카톡으로 보내기' 버튼으로 바로 보낼 수 있습니다.</p>
+    </div>
   </div>
 </section>
 
@@ -559,6 +574,8 @@ async function finish(){
     printArea.innerHTML='';measure.innerHTML='';
     pdfName=`가인세무_계약서류_${(D.name||'의뢰인').replace(/[\\/:*?"<>|]/g,'')}_${Y}${String(M).padStart(2,'0')}${String(Dd).padStart(2,'0')}.pdf`;
     pdfBlob=pdf.output('blob');
+    const isMobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+    mobileDone.style.display=isMobile?'block':'none';pcDone.style.display=isMobile?'none':'block';pcName.textContent=pdfName;
     client.style.display='none';doneBox.style.display='block';scrollTo(0,0);
   }catch(e){
     err.textContent='PDF를 만드는 중 문제가 생겼습니다. 다시 시도해 주세요. ('+e.message+')';err.style.display='block';
