@@ -22,6 +22,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
 label.f b{color:var(--red);font-weight:600}
 input[type=text],input[type=tel],input[type=date],input[type=number],select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);border-color:transparent}
+input.pre{background:#f3f7ff}
 .row{display:flex;gap:10px}.row>div{flex:1}
 .doc{border:1px solid var(--line);border-radius:8px;max-height:260px;overflow:auto;padding:12px 14px;font-size:13px;background:#fbfcfd}
 .doc.open{max-height:none}
@@ -78,7 +79,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);border-col
   <div class="card">
     <h2>사무소용 · 의뢰인 링크 만들기</h2>
     <p class="hint" style="margin-top:0">의뢰인별 보수 조건을 넣고 링크를 만들어 카톡으로 보내세요. 의뢰인은 링크를 열어 정보 입력과 서명만 하면 됩니다.</p>
-    <label class="f">의뢰인 상호</label><input type="text" id="a_name" placeholder="예) 화담 행복한밥상">
+    <p class="hint" style="margin:8px 0 0">아는 정보는 미리 넣어주세요. 비워두면 의뢰인이 직접 입력합니다. (의뢰인 화면에서 수정 가능)</p>
+    <label class="f">의뢰인 상호</label><input type="text" id="a_name" placeholder="예) OO식당">
+    <div class="row">
+      <div><label class="f">대표자 성명</label><input type="text" id="a_ceo"></div>
+      <div><label class="f">대표자 연락처</label><input type="tel" id="a_tel" placeholder="010-0000-0000"></div>
+    </div>
+    <label class="f">사업자등록번호 (법인등록번호 또는 생년월일)</label><input type="text" id="a_bizno" placeholder="000-00-00000">
+    <label class="f">사업장 주소</label><input type="text" id="a_addr">
     <div class="row">
       <div><label class="f">월 기장보수 (원, VAT 별도) <b>*</b></label><input type="number" id="a_fee" placeholder="150000"></div>
       <div><label class="f">계약 시작일 <b>*</b></label><input type="date" id="a_start"></div>
@@ -102,6 +110,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);border-col
 
   <div class="card">
     <h2><span class="num">1</span>의뢰인(갑) 정보</h2>
+    <p class="hint" id="preNote" style="display:none;margin-top:0">사무소에서 미리 입력한 정보입니다. 내용이 맞는지 확인하시고, 다르면 고쳐주세요.</p>
     <label class="f">상호 <b>*</b></label><input type="text" id="c_name">
     <div class="row">
       <div><label class="f">대표자 성명 <b>*</b></label><input type="text" id="c_ceo"></div>
@@ -181,6 +190,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);border-col
 <div id="printArea"></div><div id="measure"></div>
 
 <script>
+/* ===== 카톡 인앱브라우저에서 열리면 기본 브라우저로 다시 열기 (PDF 저장·공유가 막히는 문제 방지) ===== */
+if(/KAKAOTALK/i.test(navigator.userAgent)){
+  location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
+}
 /* ================= 사무소 정보 ================= */
 const OFFICE = {
   name:"가인세무회계", tax:"이상문", bizno:"215-09-58261",
@@ -190,7 +203,7 @@ const OFFICE = {
 const BANKS=["국민","우리","신한","농협","하나","SC제일","기업","씨티","산업","새마을금고","부산","대구","경남","광주","전북","제주","수협","신협","우체국","카카오뱅크","케이뱅크","토스뱅크"];
 
 /* ================= 링크 파라미터 ================= */
-let P={name:"",fee:"",start:"",special:""};
+let P={name:"",ceo:"",tel:"",bizno:"",addr:"",fee:"",start:"",special:""};
 function b64e(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(escape(atob(s))))}
 const q=new URLSearchParams(location.search).get('c');
@@ -201,7 +214,8 @@ document.getElementById('client').style.display=isClient?'block':'none';
 if(!isClient){document.getElementById('a_start').value=new Date().toISOString().slice(0,10)}
 
 function makeLink(){
-  const o={name:a_name.value.trim(),fee:a_fee.value.trim(),start:a_start.value,special:a_special.value.trim()};
+  const o={name:a_name.value.trim(),ceo:a_ceo.value.trim(),tel:a_tel.value.trim(),bizno:a_bizno.value.trim(),addr:a_addr.value.trim(),fee:a_fee.value.trim(),start:a_start.value,special:a_special.value.trim()};
+  Object.keys(o).forEach(k=>{if(!o[k])delete o[k]});
   if(!o.fee||!o.start){alert('월 기장보수와 계약 시작일을 넣어주세요.');return}
   const url=location.href.split(/[?#]/)[0]+'?c='+b64e(o);
   linkText.textContent=url;linkOut.style.display='block';window._link=url;
@@ -339,7 +353,10 @@ function toggleDiff(){diffSig.style.display=ck_diff.checked?'block':'none';if(ck
 
 if(isClient){
   BANKS.forEach(b=>{const o=document.createElement('option');o.textContent=b+(/(금고|신협|우체국|뱅크)$/.test(b)?'':'은행');c_bank.appendChild(o)});
-  c_name.value=P.name||'';
+  ['name','ceo','tel','bizno','addr'].forEach(k=>{if(P[k]){const e=document.getElementById('c_'+k);e.value=P[k];e.classList.add('pre')}});
+  if(P.ceo)c_holder.value=P.ceo;
+  if(P.tel)c_holderTel.value=P.tel;
+  if(['name','ceo','tel','bizno','addr'].some(k=>P[k]))preNote.style.display='block';
   sumBox.innerHTML=`<div><span>월 기장보수</span><b>${won(P.fee)}원 (VAT 별도)</b></div><div><span>계약 시작일</span><b>${P.start.replace(/-/g,'.')}</b></div><div><span>결제방법</span><b>매월 3일 자동이체</b></div>`;
   document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',renderDocs));
   document.querySelectorAll('input[type=checkbox]').forEach(e=>e.addEventListener('change',renderDocs));
