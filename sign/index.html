@@ -74,8 +74,8 @@ input.pre,select.pre{background:#f3f7ff}
 </head>
 <body>
 <header>
-  <h1>가인세무회계 수임 계약서류</h1>
-  <p>기장대리계약서 · 개인정보 동의서 · 자동이체신청서 (전자서명)</p>
+  <h1 id="hTitle">가인세무회계 수임 계약서류</h1>
+  <p id="hSub">기장대리계약서 · 개인정보 동의서 · 자동이체신청서 (전자서명)</p>
 </header>
 <main>
 
@@ -84,6 +84,21 @@ input.pre,select.pre{background:#f3f7ff}
   <div class="card">
     <h2>사무소용 · 의뢰인 링크 만들기</h2>
     <p class="hint" style="margin-top:0">의뢰인별 보수 조건을 넣고 링크를 만들어 카톡으로 보내세요. 의뢰인은 링크를 열어 정보 입력과 서명만 하면 됩니다.</p>
+    <label class="f">보낼 서류 <b>*</b></label>
+    <select id="a_mode" onchange="adminMode()">
+      <option value="full">신규 수임 — 계약서 · 개인정보 동의서 · 자동이체 신청서</option>
+      <option value="cms">자동이체 신청서만 (계좌 변경 · 재신청)</option>
+    </select>
+    <div id="a_kindBox" style="display:none">
+      <label class="f">신청 구분 <b>*</b></label>
+      <select id="a_kind"><option>변경</option><option>신규</option></select>
+      <p class="hint">계좌·예금주를 바꾸는 경우 '변경', 자동이체를 처음 다시 등록하는 경우 '신규'</p>
+    </div>
+    <label class="f">자동이체 결제수단 <b>*</b></label>
+    <select id="a_pay" onchange="adminPay()">
+      <option value="bank">계좌 자동이체 (CMS)</option>
+      <option value="card">신용카드 자동결제</option>
+    </select>
     <p class="hint" style="margin:8px 0 0">아는 정보는 미리 넣어주세요. 비워두면 의뢰인이 직접 입력합니다. (의뢰인 화면에서 수정 가능)</p>
     <label class="f">의뢰인 상호</label><input type="text" id="a_name" placeholder="예) OO식당">
     <div class="row">
@@ -92,23 +107,34 @@ input.pre,select.pre{background:#f3f7ff}
     </div>
     <label class="f">사업자등록번호 (법인등록번호 또는 생년월일)</label><input type="text" id="a_bizno" placeholder="000-00-00000">
     <label class="f">사업장 주소</label><input type="text" id="a_addr">
-    <p class="hint" style="margin:14px 0 0;font-weight:600;color:var(--txt)">자동이체 정보 (통장사본을 받은 경우)</p>
-    <div class="row">
-      <div><label class="f">출금 은행</label><select id="a_bank"><option value="">선택 안 함</option></select></div>
-      <div><label class="f">예금주</label><input type="text" id="a_holder"></div>
+    <p class="hint" style="margin:14px 0 0;font-weight:600;color:var(--txt)" id="a_payTitle">자동이체 정보 (통장사본을 받은 경우)</p>
+    <div id="a_bankBox">
+      <div class="row">
+        <div><label class="f">출금 은행</label><select id="a_bank"><option value="">선택 안 함</option></select></div>
+        <div><label class="f">예금주</label><input type="text" id="a_holder"></div>
+      </div>
+      <label class="f">출금 계좌번호</label><input type="text" id="a_acct" inputmode="numeric">
     </div>
-    <label class="f">출금 계좌번호</label><input type="text" id="a_acct" inputmode="numeric">
-    <div class="row">
-      <div><label class="f">예금주 생년월일 / 사업자번호</label><input type="text" id="a_holderId"></div>
-      <div><label class="f">예금주 휴대전화</label><input type="tel" id="a_holderTel"></div>
+    <div id="a_cardBox" style="display:none">
+      <div class="row">
+        <div><label class="f">카드사</label><select id="a_card"><option value="">선택 안 함</option></select></div>
+        <div><label class="f">카드 소유자</label><input type="text" id="a_cardHolder"></div>
+      </div>
+      <p class="hint">카드번호와 유효기간은 보안을 위해 의뢰인이 직접 입력합니다.</p>
     </div>
-    <label class="f">신청인과 예금주의 관계</label>
+    <div class="row">
+      <div><label class="f" id="a_lbHolderId">예금주 생년월일 / 사업자번호</label><input type="text" id="a_holderId"></div>
+      <div><label class="f" id="a_lbHolderTel">예금주 휴대전화</label><input type="tel" id="a_holderTel"></div>
+    </div>
+    <label class="f" id="a_lbRel">신청인과 예금주의 관계</label>
     <select id="a_rel"><option value="">선택 안 함</option><option>본인</option><option>대표자</option><option>법인</option><option>가족</option><option>기타</option></select>
+    <div id="a_contractBox">
     <div class="row">
       <div><label class="f">월 기장보수 (원, VAT 별도) <b>*</b></label><input type="number" id="a_fee" placeholder="150000"></div>
       <div><label class="f">계약 시작일 <b>*</b></label><input type="date" id="a_start"></div>
     </div>
     <label class="f">특약사항 (없으면 비워두세요)</label><textarea id="a_special" rows="2" placeholder="공란"></textarea>
+    </div>
     <button class="btn pri" style="margin-top:14px" onclick="makeLink()">링크 만들기</button>
     <div id="linkOut" style="display:none">
       <div class="linkbox" id="linkText"></div>
@@ -137,14 +163,14 @@ input.pre,select.pre{background:#f3f7ff}
     <label class="f">사업장 주소 <b>*</b></label><input type="text" id="c_addr">
   </div>
 
-  <div class="card">
+  <div class="card" id="cardContract">
     <h2><span class="num">2</span>기장대리계약서</h2>
     <div class="doc" id="docContract"></div>
     <button class="more" onclick="toggleDoc('docContract',this)">전체 펼치기</button>
     <label class="chk req"><input type="checkbox" id="ck_contract"><span>기장대리계약서의 내용(보수 및 자동이체 결제 포함)을 확인하였으며 이에 동의합니다.</span></label>
   </div>
 
-  <div class="card">
+  <div class="card" id="cardPrivacy">
     <h2><span class="num">3</span>개인(세무·회계)정보 수집·이용·제공 동의</h2>
     <div class="doc" id="docPrivacy"></div>
     <button class="more" onclick="toggleDoc('docPrivacy',this)">전체 펼치기</button>
@@ -157,37 +183,48 @@ input.pre,select.pre{background:#f3f7ff}
     <h2><span class="num">4</span>효성 CMS 자동이체 신청</h2>
     <p class="prenote" id="preNote2" style="display:none">사무소에서 미리 입력한 정보입니다.<br>계좌번호와 예금주 정보가 맞는지 꼭 확인하시고, 다르면 고쳐주세요.</p>
     <p class="hint" style="margin-top:0">수납업체: 가인세무회계 이상문 세무사 · 수납목적: 위임업무에 대한 수수료 · 납부일: 매월 3일 (변동금액, 계약내용에 따름)</p>
-    <div class="row">
-      <div><label class="f">출금 은행 <b>*</b></label>
-        <select id="c_bank"><option value="">선택</option></select></div>
-      <div><label class="f">예금주 <b>*</b></label><input type="text" id="c_holder"></div>
+    <div id="payBank">
+      <div class="row">
+        <div><label class="f">출금 은행 <b>*</b></label>
+          <select id="c_bank"><option value="">선택</option></select></div>
+        <div><label class="f">예금주 <b>*</b></label><input type="text" id="c_holder"></div>
+      </div>
+      <label class="f">출금 계좌번호 <b>*</b></label><input type="text" id="c_acct" inputmode="numeric" placeholder="- 없이 숫자만">
     </div>
-    <label class="f">출금 계좌번호 <b>*</b></label><input type="text" id="c_acct" inputmode="numeric" placeholder="- 없이 숫자만">
-    <div class="row">
-      <div><label class="f">예금주 생년월일 / 사업자번호 <b>*</b></label><input type="text" id="c_holderId" placeholder="예) 800101 또는 사업자번호"></div>
-      <div><label class="f">예금주 휴대전화 <b>*</b></label><input type="tel" id="c_holderTel"></div>
+    <div id="payCard" style="display:none">
+      <div class="row">
+        <div><label class="f">카드사 <b>*</b></label><select id="c_card"><option value="">선택</option></select></div>
+        <div><label class="f">카드 소유자 <b>*</b></label><input type="text" id="c_cardHolder"></div>
+      </div>
+      <label class="f">카드번호 <b>*</b></label><input type="text" id="c_cardNo" inputmode="numeric" autocomplete="cc-number" placeholder="0000-0000-0000-0000">
+      <label class="f">유효기간 (월/년) <b>*</b></label><input type="text" id="c_cardExp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY (예: 08/29)" style="max-width:180px">
+      <p class="hint">선불카드, 공무원복지카드, 무기명 법인카드는 사용할 수 없습니다.</p>
     </div>
-    <label class="f">신청인과 예금주의 관계</label>
+    <div class="row">
+      <div><label class="f"><span id="lbHolderId">예금주 생년월일 / 사업자번호</span> <b>*</b></label><input type="text" id="c_holderId" placeholder="예) 800101 또는 사업자번호"></div>
+      <div><label class="f"><span id="lbHolderTel">예금주 휴대전화</span> <b>*</b></label><input type="tel" id="c_holderTel"></div>
+    </div>
+    <label class="f" id="lbRel">신청인과 예금주의 관계</label>
     <select id="c_rel"><option>본인</option><option>대표자</option><option>법인</option><option>가족</option><option>기타</option></select>
-    <label class="chk" style="margin-top:12px"><input type="checkbox" id="ck_diff" onchange="toggleDiff()"><span>예금주(결제인)가 신청인과 다른 사람입니다</span></label>
+    <label class="chk" style="margin-top:12px"><input type="checkbox" id="ck_diff" onchange="toggleDiff()"><span id="lbDiff">예금주(결제인)가 신청인과 다른 사람입니다</span></label>
     <div class="doc" id="docCms" style="margin-top:12px"></div>
     <button class="more" onclick="toggleDoc('docCms',this)">전체 펼치기</button>
     <label class="chk req"><input type="checkbox" id="ck_c1"><span>자동이체를 위한 개인정보 수집 및 이용에 동의합니다.</span></label>
-    <label class="chk req"><input type="checkbox" id="ck_c2"><span>개인정보 제3자(효성에프엠에스㈜, 금융기관 등) 제공에 동의합니다.</span></label>
-    <label class="chk req"><input type="checkbox" id="ck_c3"><span>위 계좌에서 매월 수수료가 출금되는 효성CMS 자동이체를 신청합니다.</span></label>
+    <label class="chk req"><input type="checkbox" id="ck_c2"><span id="ck_c2Text">개인정보 제3자(효성에프엠에스㈜, 금융기관 등) 제공에 동의합니다.</span></label>
+    <label class="chk req"><input type="checkbox" id="ck_c3"><span id="ck_c3Text">위 계좌에서 매월 수수료가 출금되는 효성CMS 자동이체를 신청합니다.</span></label>
   </div>
 
   <div class="card">
     <h2><span class="num">5</span>서명</h2>
-    <p class="hint" style="margin-top:0">신청인(대표자) 서명 — 이 서명이 위 세 문서에 모두 들어갑니다.</p>
+    <p class="hint" style="margin-top:0" id="sigHint">신청인(대표자) 서명 — 이 서명이 위 세 문서에 모두 들어갑니다.</p>
     <div class="sigwrap"><canvas id="sig1"></canvas><div class="ph" id="ph1">여기에 손가락으로 서명하세요</div></div>
     <button class="more" onclick="clearSig(1)">다시 쓰기</button>
     <div id="diffSig" style="display:none">
-      <p class="hint">예금주(결제인) 서명 — 출금통장의 서명과 같아야 합니다.</p>
+      <p class="hint" id="sig2Hint">예금주(결제인) 서명 — 출금통장의 서명과 같아야 합니다.</p>
       <div class="sigwrap"><canvas id="sig2"></canvas><div class="ph" id="ph2">예금주 서명</div></div>
       <button class="more" onclick="clearSig(2)">다시 쓰기</button>
     </div>
-    <label class="chk req"><input type="checkbox" id="ck_sig"><span>위 서명을 세 문서에 사용하는 데 동의하며, 전자적으로 서명한 문서가 서면 서명과 같은 효력을 가짐에 동의합니다.</span></label>
+    <label class="chk req"><input type="checkbox" id="ck_sig"><span id="ck_sigText">위 서명을 세 문서에 사용하는 데 동의하며, 전자적으로 서명한 문서가 서면 서명과 같은 효력을 가짐에 동의합니다.</span></label>
     <div class="err" id="err"></div>
     <button class="btn pri" style="margin-top:14px" id="btnMake" onclick="finish()">서명 완료 · PDF 만들기</button>
   </div>
@@ -236,28 +273,40 @@ const OFFICE = {
 const BANKS=["국민","우리","신한","농협","하나","SC제일","기업","씨티","산업","새마을금고","부산","대구","경남","광주","전북","제주","수협","신협","우체국","카카오뱅크","케이뱅크","토스뱅크"];
 
 /* ================= 링크 파라미터 ================= */
-let P={name:"",ceo:"",tel:"",bizno:"",addr:"",fee:"",start:"",special:""};
+let P={mode:"full",kind:"",pay:"bank",card:"",cardHolder:"",name:"",ceo:"",tel:"",bizno:"",addr:"",fee:"",start:"",special:""};
 function b64e(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(escape(atob(s))))}
 const q=new URLSearchParams(location.hash.slice(1)).get('c')||new URLSearchParams(location.search).get('c');
 if(q){try{P=Object.assign(P,b64d(q))}catch(e){}}
-const isClient=!!(q&&P.fee);
+const CMS=P.mode==='cms';
+const CARD=P.pay==='card';
+const isClient=!!(q&&(P.fee||CMS));
 addEventListener('hashchange',()=>location.reload()); // 같은 탭에서 링크를 열어도 의뢰인 화면으로 전환
 document.getElementById('admin').style.display=isClient?'none':'block';
 document.getElementById('client').style.display=isClient?'block':'none';
 const bankLabel=b=>b+(/(금고|신협|우체국|뱅크)$/.test(b)?'':'은행');
+const CARDS=["BC카드","KB국민카드","삼성카드","신한카드","현대카드","롯데카드","하나카드","우리카드","NH농협카드","기타"];
+function fillCards(sel){CARDS.forEach(c=>{const o=document.createElement('option');o.textContent=c;sel.appendChild(o)})}
 function fillBanks(sel){BANKS.forEach(b=>{const o=document.createElement('option');o.textContent=bankLabel(b);sel.appendChild(o)})}
-if(!isClient){const t=new Date();document.getElementById('a_start').value=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;fillBanks(a_bank)}
+if(!isClient){const t=new Date();document.getElementById('a_start').value=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;fillBanks(a_bank);fillCards(a_card)}
 
+function adminPay(){const c=a_pay.value==='card';a_bankBox.style.display=c?'none':'block';a_cardBox.style.display=c?'block':'none';
+  a_payTitle.textContent=c?'카드 자동결제 정보 (카드사·소유자를 아는 경우)':'자동이체 정보 (통장사본을 받은 경우)';
+  a_lbHolderId.textContent=c?'카드 소유자 생년월일 (법인카드는 사업자번호)':'예금주 생년월일 / 사업자번호';
+  a_lbHolderTel.textContent=c?'카드 소유자 휴대전화':'예금주 휴대전화';a_lbRel.textContent=c?'신청인과 카드 소유자의 관계':'신청인과 예금주의 관계'}
+function adminMode(){const c=a_mode.value==='cms';a_kindBox.style.display=c?'block':'none';a_contractBox.style.display=c?'none':'block'}
 function makeLink(){
   const o={name:a_name.value.trim(),ceo:a_ceo.value.trim(),tel:a_tel.value.trim(),bizno:a_bizno.value.trim(),addr:a_addr.value.trim(),
     bank:a_bank.value,holder:a_holder.value.trim(),acct:a_acct.value.trim(),holderId:a_holderId.value.trim(),holderTel:a_holderTel.value.trim(),rel:a_rel.value,
     fee:a_fee.value.trim(),start:a_start.value,special:a_special.value.trim()};
+  if(a_pay.value==='card'){o.pay='card';o.card=a_card.value;o.cardHolder=a_cardHolder.value.trim();delete o.bank;delete o.acct;delete o.holder}
+  Object.keys(o).forEach(k=>{if(!o[k])delete o[k]});
+  if(a_mode.value==='cms'){o.mode='cms';o.kind=a_kind.value;delete o.fee;delete o.start;delete o.special}
   Object.keys(o).forEach(k=>{if(!o[k])delete o[k]});
   document.querySelectorAll('#admin .bad').forEach(clearBad);
   const abad=[];
-  if(!o.fee){markBad(a_fee,'입력해 주세요.');abad.push(a_fee)}
-  if(!o.start){markBad(a_start,'입력해 주세요.');abad.push(a_start)}
+  if(!o.mode){if(!o.fee){markBad(a_fee,'입력해 주세요.');abad.push(a_fee)}
+  if(!o.start){markBad(a_start,'입력해 주세요.');abad.push(a_start)}}
   Object.keys(RULES).forEach(k=>{if(o[k]){const m=RULES[k](o[k]);if(m){const el=document.getElementById('a_'+k);markBad(el,m);abad.push(el)}}});
   if(abad.length){abad.sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);abad[0].scrollIntoView({behavior:'smooth',block:'center'});linkOut.style.display='none';return}
   const url=location.href.split(/[?#]/)[0]+'#c='+b64e(o);
@@ -363,12 +412,16 @@ function cmsBody(D){
 </table>
 <h4>◈ 자동이체 신청내용</h4>
 <table>
-<tr><th>신청인</th><td>${val(D.name)} (대표자 ${val(D.ceo)})</td><th>예금주와 관계</th><td>${val(D.rel)}</td></tr>
+<tr><th>신청 구분</th><td colspan="3">${(P.kind||'신규')==='변경'?'□ 신규　■ 변경 (기존 신청내용 변경)':'■ 신규　□ 변경'}</td></tr>
+<tr><th>신청인</th><td>${val(D.name)} (대표자 ${val(D.ceo)})</td><th>${CARD?"카드 소유자와 관계":"예금주와 관계"}</th><td>${val(D.rel)}</td></tr>
 <tr><th>연락처</th><td>${val(D.tel)}</td><th>납부일</th><td>매월 03일, 기타 약정일<br><span class="small">*미납시 수시재출금 신청후 재출금</span></td></tr>
-<tr><th>납부금액</th><td colspan="3">■ 변동(추가 계약내용에 따름) — 월 기장보수 ${won(P.fee)}원(VAT 별도) 및 계약에 따른 보수</td></tr>
-<tr><th>납부방법</th><td colspan="3">■ CMS(계좌자동결제)</td></tr>
+<tr><th>납부금액</th><td colspan="3">■ 변동(추가 계약내용에 따름)${P.fee?` — 월 기장보수 ${won(P.fee)}원(VAT 별도) 및 계약에 따른 보수`:''}</td></tr>
+${CARD?`<tr><th>납부방법</th><td colspan="3">□ CMS(계좌자동결제)　■ 신용카드</td></tr>
+<tr><th>결제사명(카드사)</th><td>${val(D.card)}</td><th>결제자명(카드 소유자)</th><td>${val(D.cardHolder)}</td></tr>
+<tr><th>결제번호(카드)</th><td>${val(D.cardNo)}</td><th>유효기간</th><td>${val(D.cardExp)}</td></tr>`
+:`<tr><th>납부방법</th><td colspan="3">■ CMS(계좌자동결제)　□ 신용카드</td></tr>
 <tr><th>결제사명(은행)</th><td>${val(D.bank)}</td><th>결제자명(예금주)</th><td>${val(D.holder)}</td></tr>
-<tr><th>결제번호(계좌)</th><td colspan="3">${val(D.acct)}</td></tr>
+<tr><th>결제번호(계좌)</th><td colspan="3">${val(D.acct)}</td></tr>`}
 <tr><th>생년월일 (또는 사업자등록번호)</th><td>${val(D.holderId)}</td><th>결제자 휴대전화</th><td>${val(D.holderTel)}</td></tr>
 </table>
 <h4>◇ 개인정보 수집 및 이용 동의 — ${D.c1?'■ 동의함 □ 동의하지 않음':'□ 동의함 □ 동의하지 않음'}</h4>
@@ -380,7 +433,7 @@ function cmsBody(D){
 }
 
 /* ================= 입력 수집 ================= */
-const ids=['name','ceo','tel','bizno','addr','bank','holder','acct','holderId','holderTel','rel'];
+const ids=['name','ceo','tel','bizno','addr','bank','holder','acct','card','cardHolder','cardNo','cardExp','holderId','holderTel','rel'];
 function data(){
   const D={};ids.forEach(k=>D[k]=document.getElementById('c_'+k).value.trim());
   D.p1=ck_p1.checked;D.p2=ck_p2.checked;D.c1=ck_c1.checked;D.c2=ck_c2.checked;D.diff=ck_diff.checked;
@@ -396,14 +449,36 @@ function toggleDoc(id,b){const e=document.getElementById(id);e.classList.toggle(
 function toggleDiff(){diffSig.style.display=ck_diff.checked?'block':'none';if(ck_diff.checked)setTimeout(()=>sizeCanvas(2),0)}
 
 if(isClient){
-  fillBanks(c_bank);
+  fillBanks(c_bank);fillCards(c_card);
   if(P.ceo)c_holder.value=P.ceo;
   if(P.tel)c_holderTel.value=P.tel;
-  const PRE=['name','ceo','tel','bizno','addr','bank','holder','acct','holderId','holderTel','rel'];
+  if(P.ceo)c_cardHolder.value=P.ceo;
+  const PRE=['name','ceo','tel','bizno','addr','bank','holder','acct','card','cardHolder','holderId','holderTel','rel'];
   PRE.forEach(k=>{if(P[k]){const e=document.getElementById('c_'+k);e.value=P[k];e.classList.add('pre');if(k==='holder'||k==='holderTel')e.dataset.touched=1}});
   if(['name','ceo','tel','bizno','addr'].some(k=>P[k]))preNote.style.display='block';
-  if(['bank','holder','acct','holderId','holderTel','rel'].some(k=>P[k]))preNote2.style.display='block';
-  sumBox.innerHTML=`<div><span>월 기장보수</span><b>${won(P.fee)}원 (VAT 별도)</b></div><div><span>계약 시작일</span><b>${P.start.replace(/-/g,'.')}</b></div><div><span>결제방법</span><b>매월 3일 자동이체</b></div>`;
+  if(['bank','holder','acct','card','cardHolder','holderId','holderTel','rel'].some(k=>P[k]))preNote2.style.display='block';
+  if(CARD){
+    payBank.style.display='none';payCard.style.display='block';
+    lbHolderId.textContent='카드 소유자 생년월일 (법인카드는 사업자번호)';lbHolderTel.textContent='카드 소유자 휴대전화';
+    lbRel.textContent='신청인과 카드 소유자의 관계';lbDiff.textContent='카드 소유자(결제인)가 신청인과 다른 사람입니다';
+    ck_c2Text.textContent='개인정보 제3자(효성에프엠에스㈜, 카드사 등) 제공에 동의합니다.';
+    ck_c3Text.textContent='위 신용카드로 매월 수수료가 결제되는 효성CMS 자동결제를 신청합니다.';
+    sig2Hint.textContent='카드 소유자(결제인) 서명 — 카드 뒷면의 서명과 같아야 합니다.';
+    preNote2.innerHTML='사무소에서 미리 입력한 정보입니다.<br>카드사와 소유자 정보가 맞는지 확인하시고, 카드번호와 유효기간을 입력해 주세요.';
+    c_cardHolder.addEventListener('input',()=>c_cardHolder.dataset.touched=1);
+    c_ceo.addEventListener('input',()=>{if(!c_cardHolder.dataset.touched)c_cardHolder.value=c_ceo.value});
+  }
+  if(CMS){
+    sumBox.innerHTML=`<div><span>서류</span><b>효성 CMS 자동이체 신청서</b></div><div><span>결제수단</span><b>${CARD?'신용카드 자동결제':'계좌 자동이체'}</b></div><div><span>신청 구분</span><b>${esc(P.kind||'신규')}</b></div><div><span>납부일</span><b>매월 3일</b></div>`;
+    hTitle.textContent='가인세무회계 자동이체 신청';hSub.textContent=`효성 CMS 자동이체신청서 (${CARD?'신용카드':'계좌'} · ${P.kind||'신규'}) · 전자서명`;document.title='가인세무회계 자동이체 신청';
+    cardContract.style.display='none';cardPrivacy.style.display='none';
+    sigHint.textContent='신청인(대표자) 서명 — 이 서명이 자동이체 신청서에 들어갑니다.';
+    ck_sigText.textContent='위 서명을 자동이체 신청서에 사용하는 데 동의하며, 전자적으로 서명한 문서가 서면 서명과 같은 효력을 가짐에 동의합니다.';
+  }else{
+    sumBox.innerHTML=`<div><span>월 기장보수</span><b>${won(P.fee)}원 (VAT 별도)</b></div><div><span>계약 시작일</span><b>${P.start.replace(/-/g,'.')}</b></div><div><span>결제방법</span><b>${CARD?'매월 3일 신용카드 자동결제':'매월 3일 계좌 자동이체'}</b></div>`;
+  }
+  // 보이는 단계 번호 다시 매기기
+  let n=0;document.querySelectorAll('#client .card h2 .num').forEach(e=>{if(e.closest('.card').style.display!=='none')e.textContent=++n});
   document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',renderDocs));
   document.querySelectorAll('input[type=checkbox]').forEach(e=>e.addEventListener('change',renderDocs));
   c_ceo.addEventListener('input',()=>{if(!c_holder.dataset.touched)c_holder.value=c_ceo.value});
@@ -445,7 +520,13 @@ function checkId(v){
 function checkTel(v){const d=digits(v);return /^0\d{8,10}$/.test(d)?'':'전화번호 형식이 올바르지 않습니다.'}
 function checkMobile(v){const d=digits(v);return /^01[016789]\d{7,8}$/.test(d)?'':'휴대전화 번호 형식이 올바르지 않습니다. (예: 010-1234-5678)'}
 function checkAcct(v){const d=digits(v);if(/[^\d\s-]/.test(v))return '계좌번호는 숫자와 - 만 입력해 주세요.';return d.length>=10&&d.length<=16?'':'계좌번호 자리수를 확인해 주세요. (보통 10~16자리)'}
-const RULES={bizno:checkId,holderId:checkId,tel:checkTel,holderTel:checkMobile,acct:checkAcct};
+function checkCard(v){const d=digits(v);if(/[^\d\s-]/.test(v)||d.length<14||d.length>16)return '카드번호 자리수를 확인해 주세요. (보통 16자리)';
+  let sum=0;for(let i=0;i<d.length;i++){let n=+d[d.length-1-i];if(i%2){n*=2;if(n>9)n-=9}sum+=n}
+  return sum%10===0?'':'카드번호가 올바르지 않습니다. 숫자를 다시 확인해 주세요.'}
+function checkExp(v){const d=digits(v);if(d.length!==4)return '유효기간을 MM/YY 형식으로 입력해 주세요. (예: 08/29)';
+  const m=+d.slice(0,2),y=2000+ +d.slice(2);if(m<1||m>12)return '유효기간의 월(MM)을 확인해 주세요.';
+  const now=new Date();if(y<now.getFullYear()||(y===now.getFullYear()&&m<now.getMonth()+1))return '유효기간이 지난 카드입니다.';return ''}
+const RULES={bizno:checkId,holderId:checkId,tel:checkTel,holderTel:checkMobile,acct:checkAcct,cardNo:checkCard,cardExp:checkExp};
 
 function markBad(el,msg){
   el.classList.add('bad');
@@ -490,13 +571,15 @@ async function sha256(s){const b=await crypto.subtle.digest('SHA-256',new TextEn
 async function finish(){
   const D=data(),miss=[],bad=[];
   document.querySelectorAll('.bad').forEach(clearBad);
-  const lab={name:'상호',ceo:'대표자 성명',tel:'연락처',bizno:'사업자등록번호',addr:'주소',bank:'출금 은행',holder:'예금주',acct:'계좌번호',holderId:'예금주 생년월일',holderTel:'예금주 휴대전화'};
+  const lab=CARD?{name:'상호',ceo:'대표자 성명',tel:'연락처',bizno:'사업자등록번호',addr:'주소',card:'카드사',cardHolder:'카드 소유자',cardNo:'카드번호',cardExp:'유효기간',holderId:'카드 소유자 생년월일',holderTel:'카드 소유자 휴대전화'}
+    :{name:'상호',ceo:'대표자 성명',tel:'연락처',bizno:'사업자등록번호',addr:'주소',bank:'출금 은행',holder:'예금주',acct:'계좌번호',holderId:'예금주 생년월일',holderTel:'예금주 휴대전화'};
   Object.keys(lab).forEach(k=>{
     const el=document.getElementById('c_'+k);
     if(!D[k]){miss.push(lab[k]);markBad(el,'입력해 주세요.');bad.push(el);return}
     if(RULES[k]){const m=RULES[k](D[k]);if(m){miss.push(lab[k]+' 형식');markBad(el,m);bad.push(el)}}
   });
-  const cks=['ck_contract','ck_p1','ck_p2','ck_p3','ck_c1','ck_c2','ck_c3','ck_sig'].filter(i=>!document.getElementById(i).checked);
+  const REQ=CMS?['ck_c1','ck_c2','ck_c3','ck_sig']:['ck_contract','ck_p1','ck_p2','ck_p3','ck_c1','ck_c2','ck_c3','ck_sig'];
+  const cks=REQ.filter(i=>!document.getElementById(i).checked);
   cks.forEach(i=>{const c=document.getElementById(i).closest('.chk');c.classList.add('bad');bad.push(c)});
   if(cks.length)miss.push('필수 동의 항목 '+cks.length+'개');
   if(pads[1].empty){miss.push('신청인 서명');const w=document.getElementById('sig1').closest('.sigwrap');w.classList.add('bad');bad.push(w)}
@@ -518,8 +601,8 @@ async function finish(){
   const hashSrc=JSON.stringify({P,D,ts});
   const hash=await sha256(hashSrc);
 
-  printArea.innerHTML=`
-<div class="paper" id="pdfRoot">
+  const consents=REQ.map(i=>'■ '+esc(document.getElementById(i).nextElementSibling.textContent.trim())).join('<br>');
+  const partFull=CMS?'':`
   <h3>기 장 대 리 계 약 서</h3>${contractBody(D)}
   <p class="right">${Y}년 ${M}월 ${Dd}일</p>
   <table>
@@ -536,13 +619,17 @@ async function finish(){
   <p class="center" style="margin-top:10px">가인세무회계 이상문 세무사 사무소 귀중</p>
 
   <div class="pb"></div>
+`;
+  printArea.innerHTML=`
+<div class="paper" id="pdfRoot">
+${partFull}
   <h3 style="font-size:17px;letter-spacing:2px">효성 CMS 자동이체신청서</h3>
   <p class="right small">금융기관 및 결제대행사(효성에프엠에스㈜) 제출용</p>
   ${cmsBody(D)}
   <p class="small">※ 본 신청서를 전자문서로 작성한 경우, 신청인(및 결제인)은 전자서명이 서명 또는 인감과 같은 효력을 가짐에 동의합니다.</p>
   <p class="right">${Y}년 ${M}월 ${Dd}일</p>
   <div class="sigline" style="justify-content:flex-end">신청인 : ${esc(D.ceo)}　(서명) ${S}</div>
-  ${D.diff?`<div class="sigline" style="justify-content:flex-end">(신청인과 결제인이 다를 경우) 결제인 : ${esc(D.holder)}　(서명) <img class="sigimg" src="${sig2}"></div>`:''}
+  ${D.diff?`<div class="sigline" style="justify-content:flex-end">(신청인과 결제인이 다를 경우) 결제인 : ${esc(CARD?D.cardHolder:D.holder)}　(서명) <img class="sigimg" src="${sig2}"></div>`:''}
   <p class="small">1. 신청인과 결제인이 다른 경우 반드시 결제인의 별도 서명을 받아야 하며 인감 또는 서명은 출금통장의 사용인감 또는 서명을 사용해야 합니다.<br>2. 기존 신청내용을 변경하고자 하는 경우에는 자동이체신청서를 신규로 작성하셔야 합니다.</p>
 
   <div class="pb"></div>
@@ -550,16 +637,15 @@ async function finish(){
   <table>
    <tr><th>서명 일시</th><td>${ts} (KST)</td></tr>
    <tr><th>서명자</th><td>${esc(D.ceo)} (${esc(D.name)}) · ${esc(D.tel)}</td></tr>
-   ${D.diff?`<tr><th>결제인(예금주)</th><td>${esc(D.holder)} · ${esc(D.holderTel)}</td></tr>`:''}
-   <tr><th>서명 문서</th><td>1. 기장대리계약서　2. 개인(세무ㆍ회계)정보 수집ㆍ이용ㆍ제공 동의서　3. 효성 CMS 자동이체신청서</td></tr>
-   <tr><th>동의 내역<br>(서명자가 체크한 문구)</th><td>■ 기장대리계약서의 내용(보수 및 자동이체 결제 포함)을 확인하였으며 이에 동의합니다.<br>■ 개인(세무·회계)정보 수집·이용에 동의합니다.<br>■ 개인(세무·회계)정보 제3자 제공에 동의합니다.<br>■ 개인정보 수집·이용·제공에 관한 설명을 읽었으며 내용을 이해하였습니다.<br>■ 자동이체를 위한 개인정보 수집 및 이용에 동의합니다.<br>■ 개인정보 제3자(효성에프엠에스㈜, 금융기관 등) 제공에 동의합니다.<br>■ 위 계좌에서 매월 수수료가 출금되는 효성CMS 자동이체를 신청합니다.<br>■ 위 서명을 세 문서에 사용하는 데 동의하며, 전자적으로 서명한 문서가 서면 서명과 같은 효력을 가짐에 동의합니다.</td></tr>
-   <tr><th>보수 조건</th><td>월 ${won(P.fee)}원(VAT 별도), 계약 시작일 ${P.start}</td></tr>
+   ${D.diff?`<tr><th>결제인</th><td>${esc(CARD?D.cardHolder:D.holder)} · ${esc(D.holderTel)}</td></tr>`:''}
+   <tr><th>서명 문서</th><td>${CMS?`효성 CMS 자동이체신청서 (${esc(P.kind||'신규')})`:'1. 기장대리계약서　2. 개인(세무ㆍ회계)정보 수집ㆍ이용ㆍ제공 동의서　3. 효성 CMS 자동이체신청서'} · 결제수단: ${CARD?'신용카드':'계좌'}</td></tr>
+   <tr><th>동의 내역<br>(서명자가 체크한 문구)</th><td>${consents}</td></tr>
+   ${P.fee?`<tr><th>보수 조건</th><td>월 ${won(P.fee)}원(VAT 별도), 계약 시작일 ${P.start}</td></tr>`:''}
    <tr><th>기기 정보</th><td class="small">${esc(navigator.userAgent)}</td></tr>
    <tr><th>내용 해시 (SHA-256)</th><td class="small" style="word-break:break-all">${hash}</td></tr>
   </table>
   <p class="small">위 해시값은 서명 시점의 입력 내용과 계약 조건으로 계산한 값입니다.</p>
 </div>`;
-
   try{
     await document.fonts.ready;
     const pages=paginate(document.getElementById('pdfRoot'));
@@ -572,7 +658,7 @@ async function finish(){
       pdf.setFontSize(8);pdf.setTextColor(120);pdf.text(`${i+1} / ${pages.length}`,105,291,{align:'center'});
     }
     printArea.innerHTML='';measure.innerHTML='';
-    pdfName=`가인세무_계약서류_${(D.name||'의뢰인').replace(/[\\/:*?"<>|]/g,'')}_${Y}${String(M).padStart(2,'0')}${String(Dd).padStart(2,'0')}.pdf`;
+    pdfName=`가인세무_${CMS?'자동이체신청서':'계약서류'}${CARD?'_카드':''}_${(D.name||'의뢰인').replace(/[\\/:*?"<>|]/g,'')}_${Y}${String(M).padStart(2,'0')}${String(Dd).padStart(2,'0')}.pdf`;
     pdfBlob=pdf.output('blob');
     const isMobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
     mobileDone.style.display=isMobile?'block':'none';pcDone.style.display=isMobile?'none':'block';pcName.textContent=pdfName;
