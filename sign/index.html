@@ -22,7 +22,12 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
 label.f b{color:var(--red);font-weight:600}
 input[type=text],input[type=tel],input[type=date],input[type=number],select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);border-color:transparent}
-input.pre{background:#f3f7ff}
+input.pre,select.pre{background:#f3f7ff}
+.bad{border:2px solid var(--red)!important;background:#fff6f6!important}
+.chk.bad{background:#fff6f6}
+.sigwrap.bad{border-color:var(--red)}
+.ferr{color:var(--red);font-size:13px;font-weight:600;margin-top:4px}
+.prenote{margin:0 0 6px;padding:10px 12px;border-radius:8px;background:#fdecec;color:var(--red);font-size:15.5px;font-weight:700;line-height:1.5}
 .row{display:flex;gap:10px}.row>div{flex:1}
 .doc{border:1px solid var(--line);border-radius:8px;max-height:260px;overflow:auto;padding:12px 14px;font-size:13px;background:#fbfcfd}
 .doc.open{max-height:none}
@@ -87,6 +92,18 @@ input.pre{background:#f3f7ff}
     </div>
     <label class="f">사업자등록번호 (법인등록번호 또는 생년월일)</label><input type="text" id="a_bizno" placeholder="000-00-00000">
     <label class="f">사업장 주소</label><input type="text" id="a_addr">
+    <p class="hint" style="margin:14px 0 0;font-weight:600;color:var(--txt)">자동이체 정보 (통장사본을 받은 경우)</p>
+    <div class="row">
+      <div><label class="f">출금 은행</label><select id="a_bank"><option value="">선택 안 함</option></select></div>
+      <div><label class="f">예금주</label><input type="text" id="a_holder"></div>
+    </div>
+    <label class="f">출금 계좌번호</label><input type="text" id="a_acct" inputmode="numeric">
+    <div class="row">
+      <div><label class="f">예금주 생년월일 / 사업자번호</label><input type="text" id="a_holderId"></div>
+      <div><label class="f">예금주 휴대전화</label><input type="tel" id="a_holderTel"></div>
+    </div>
+    <label class="f">신청인과 예금주의 관계</label>
+    <select id="a_rel"><option value="">선택 안 함</option><option>본인</option><option>대표자</option><option>법인</option><option>가족</option><option>기타</option></select>
     <div class="row">
       <div><label class="f">월 기장보수 (원, VAT 별도) <b>*</b></label><input type="number" id="a_fee" placeholder="150000"></div>
       <div><label class="f">계약 시작일 <b>*</b></label><input type="date" id="a_start"></div>
@@ -110,7 +127,7 @@ input.pre{background:#f3f7ff}
 
   <div class="card">
     <h2><span class="num">1</span>의뢰인(갑) 정보</h2>
-    <p class="hint" id="preNote" style="display:none;margin-top:0">사무소에서 미리 입력한 정보입니다. 내용이 맞는지 확인하시고, 다르면 고쳐주세요.</p>
+    <p class="prenote" id="preNote" style="display:none">사무소에서 미리 입력한 정보입니다.<br>내용이 맞는지 확인하시고, 다르면 고쳐주세요.</p>
     <label class="f">상호 <b>*</b></label><input type="text" id="c_name">
     <div class="row">
       <div><label class="f">대표자 성명 <b>*</b></label><input type="text" id="c_ceo"></div>
@@ -138,6 +155,7 @@ input.pre{background:#f3f7ff}
 
   <div class="card">
     <h2><span class="num">4</span>효성 CMS 자동이체 신청</h2>
+    <p class="prenote" id="preNote2" style="display:none">사무소에서 미리 입력한 정보입니다.<br>계좌번호와 예금주 정보가 맞는지 꼭 확인하시고, 다르면 고쳐주세요.</p>
     <p class="hint" style="margin-top:0">수납업체: 가인세무회계 이상문 세무사 · 수납목적: 위임업무에 대한 수수료 · 납부일: 매월 3일 (변동금액, 계약내용에 따름)</p>
     <div class="row">
       <div><label class="f">출금 은행 <b>*</b></label>
@@ -206,18 +224,28 @@ const BANKS=["국민","우리","신한","농협","하나","SC제일","기업","�
 let P={name:"",ceo:"",tel:"",bizno:"",addr:"",fee:"",start:"",special:""};
 function b64e(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(escape(atob(s))))}
-const q=new URLSearchParams(location.search).get('c');
+const q=new URLSearchParams(location.hash.slice(1)).get('c')||new URLSearchParams(location.search).get('c');
 if(q){try{P=Object.assign(P,b64d(q))}catch(e){}}
 const isClient=!!(q&&P.fee);
+addEventListener('hashchange',()=>location.reload()); // 같은 탭에서 링크를 열어도 의뢰인 화면으로 전환
 document.getElementById('admin').style.display=isClient?'none':'block';
 document.getElementById('client').style.display=isClient?'block':'none';
-if(!isClient){document.getElementById('a_start').value=new Date().toISOString().slice(0,10)}
+const bankLabel=b=>b+(/(금고|신협|우체국|뱅크)$/.test(b)?'':'은행');
+function fillBanks(sel){BANKS.forEach(b=>{const o=document.createElement('option');o.textContent=bankLabel(b);sel.appendChild(o)})}
+if(!isClient){const t=new Date();document.getElementById('a_start').value=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;fillBanks(a_bank)}
 
 function makeLink(){
-  const o={name:a_name.value.trim(),ceo:a_ceo.value.trim(),tel:a_tel.value.trim(),bizno:a_bizno.value.trim(),addr:a_addr.value.trim(),fee:a_fee.value.trim(),start:a_start.value,special:a_special.value.trim()};
+  const o={name:a_name.value.trim(),ceo:a_ceo.value.trim(),tel:a_tel.value.trim(),bizno:a_bizno.value.trim(),addr:a_addr.value.trim(),
+    bank:a_bank.value,holder:a_holder.value.trim(),acct:a_acct.value.trim(),holderId:a_holderId.value.trim(),holderTel:a_holderTel.value.trim(),rel:a_rel.value,
+    fee:a_fee.value.trim(),start:a_start.value,special:a_special.value.trim()};
   Object.keys(o).forEach(k=>{if(!o[k])delete o[k]});
-  if(!o.fee||!o.start){alert('월 기장보수와 계약 시작일을 넣어주세요.');return}
-  const url=location.href.split(/[?#]/)[0]+'?c='+b64e(o);
+  document.querySelectorAll('#admin .bad').forEach(clearBad);
+  const abad=[];
+  if(!o.fee){markBad(a_fee,'입력해 주세요.');abad.push(a_fee)}
+  if(!o.start){markBad(a_start,'입력해 주세요.');abad.push(a_start)}
+  Object.keys(RULES).forEach(k=>{if(o[k]){const m=RULES[k](o[k]);if(m){const el=document.getElementById('a_'+k);markBad(el,m);abad.push(el)}}});
+  if(abad.length){abad.sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);abad[0].scrollIntoView({behavior:'smooth',block:'center'});linkOut.style.display='none';return}
+  const url=location.href.split(/[?#]/)[0]+'#c='+b64e(o);
   linkText.textContent=url;linkOut.style.display='block';window._link=url;
 }
 function copyLink(){navigator.clipboard.writeText(window._link).then(()=>alert('복사되었습니다. 카톡에 붙여넣어 보내세요.'))}
@@ -281,7 +309,8 @@ function contractBody(D){
 <h4>제 9 조【기 타】</h4>
 <p>본 계약에 명시하지 아니한 사항은 일반 관례에 따라 "갑"과 "을"이 상호 합의하여 결정한다.</p>
 <h4>제 10 조【특약사항】</h4>
-<p>${P.special?esc(P.special):'"공 란"'}</p>`;
+<p>${P.special?esc(P.special):'"공 란"'}</p>
+<p style="margin-top:12px">위의 사실을 증명하기 위하여 본 계약서를 2부 작성하여 "갑"과 "을"이 각각 1부씩 소지하기로 한다. 다만, 본 계약서를 전자문서로 작성한 경우에는 "갑"과 "을"은 「전자서명법」 제3조에 따라 전자서명(서명 이미지를 포함한다)이 서명 또는 기명날인과 같은 효력을 가짐에 합의하며, 서명 완료된 전자문서(PDF)를 각각 보관하는 것으로 계약서 소지를 갈음한다.</p>`;
 }
 
 function privacyBody(D){
@@ -352,11 +381,13 @@ function toggleDoc(id,b){const e=document.getElementById(id);e.classList.toggle(
 function toggleDiff(){diffSig.style.display=ck_diff.checked?'block':'none';if(ck_diff.checked)setTimeout(()=>sizeCanvas(2),0)}
 
 if(isClient){
-  BANKS.forEach(b=>{const o=document.createElement('option');o.textContent=b+(/(금고|신협|우체국|뱅크)$/.test(b)?'':'은행');c_bank.appendChild(o)});
-  ['name','ceo','tel','bizno','addr'].forEach(k=>{if(P[k]){const e=document.getElementById('c_'+k);e.value=P[k];e.classList.add('pre')}});
+  fillBanks(c_bank);
   if(P.ceo)c_holder.value=P.ceo;
   if(P.tel)c_holderTel.value=P.tel;
+  const PRE=['name','ceo','tel','bizno','addr','bank','holder','acct','holderId','holderTel','rel'];
+  PRE.forEach(k=>{if(P[k]){const e=document.getElementById('c_'+k);e.value=P[k];e.classList.add('pre');if(k==='holder'||k==='holderTel')e.dataset.touched=1}});
   if(['name','ceo','tel','bizno','addr'].some(k=>P[k]))preNote.style.display='block';
+  if(['bank','holder','acct','holderId','holderTel','rel'].some(k=>P[k]))preNote2.style.display='block';
   sumBox.innerHTML=`<div><span>월 기장보수</span><b>${won(P.fee)}원 (VAT 별도)</b></div><div><span>계약 시작일</span><b>${P.start.replace(/-/g,'.')}</b></div><div><span>결제방법</span><b>매월 3일 자동이체</b></div>`;
   document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',renderDocs));
   document.querySelectorAll('input[type=checkbox]').forEach(e=>e.addEventListener('change',renderDocs));
@@ -366,6 +397,49 @@ if(isClient){
   c_holderTel.addEventListener('input',()=>c_holderTel.dataset.touched=1);
   renderDocs();
 }
+
+/* ================= 입력 형식 검증 ================= */
+const digits=v=>String(v||'').replace(/\D/g,'');
+function validDate(d){ // YYMMDD 또는 YYYYMMDD
+  let y,m,dd;
+  if(d.length===6){y=+d.slice(0,2);y+=y>(new Date().getFullYear()%100)?1900:2000;m=+d.slice(2,4);dd=+d.slice(4,6)}
+  else if(d.length===8){y=+d.slice(0,4);m=+d.slice(4,6);dd=+d.slice(6,8);if(y<1900||y>new Date().getFullYear())return false}
+  else return false;
+  const t=new Date(y,m-1,dd);return t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===dd;
+}
+function validBizNo(d){ // 사업자등록번호 10자리 검증번호
+  if(!/^\d{10}$/.test(d))return false;
+  const w=[1,3,7,1,3,7,1,3,5];let sum=0;
+  for(let i=0;i<9;i++)sum+=(+d[i])*w[i];
+  sum+=Math.floor((+d[8])*5/10);
+  return (10-sum%10)%10===+d[9];
+}
+function validCorpNo(d){ // 법인등록번호 13자리 검증번호
+  if(!/^\d{13}$/.test(d))return false;
+  let sum=0;for(let i=0;i<12;i++)sum+=(+d[i])*(i%2?2:1);
+  return (10-sum%10)%10===+d[12];
+}
+// 사업자번호/법인번호/생년월일 겸용 칸
+function checkId(v){
+  const d=digits(v);
+  if(d.length===10)return validBizNo(d)?'':'사업자등록번호가 올바르지 않습니다. 숫자를 다시 확인해 주세요.';
+  if(d.length===13)return validCorpNo(d)?'':'법인등록번호가 올바르지 않습니다. 숫자를 다시 확인해 주세요.';
+  if(d.length===6||d.length===8)return validDate(d)?'':'생년월일이 올바르지 않습니다. (예: 800101 또는 19800101)';
+  return '사업자등록번호(10자리), 법인등록번호(13자리) 또는 생년월일(6자리)로 입력해 주세요.';
+}
+function checkTel(v){const d=digits(v);return /^0\d{8,10}$/.test(d)?'':'전화번호 형식이 올바르지 않습니다.'}
+function checkMobile(v){const d=digits(v);return /^01[016789]\d{7,8}$/.test(d)?'':'휴대전화 번호 형식이 올바르지 않습니다. (예: 010-1234-5678)'}
+function checkAcct(v){const d=digits(v);if(/[^\d\s-]/.test(v))return '계좌번호는 숫자와 - 만 입력해 주세요.';return d.length>=10&&d.length<=16?'':'계좌번호 자리수를 확인해 주세요. (보통 10~16자리)'}
+const RULES={bizno:checkId,holderId:checkId,tel:checkTel,holderTel:checkMobile,acct:checkAcct};
+
+function markBad(el,msg){
+  el.classList.add('bad');
+  const box=el.closest('.chk')?null:el;
+  if(msg&&box){let m=box.nextElementSibling;if(!m||!m.classList.contains('ferr')){m=document.createElement('div');m.className='ferr';box.after(m)}m.textContent=msg}
+}
+function clearBad(el){el.classList.remove('bad');const m=el.nextElementSibling;if(m&&m.classList.contains('ferr'))m.remove()}
+document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('bad'))clearBad(e.target)});
+document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('.chk');if(c&&e.target.checked)c.classList.remove('bad')});
 
 /* ================= 서명 패드 ================= */
 const pads={};
@@ -379,7 +453,7 @@ function sizeCanvas(n){
 function bindPad(n){
   const c=document.getElementById('sig'+n);let drawing=false,last=null;
   const pos=e=>{const r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
-  c.addEventListener('pointerdown',e=>{drawing=true;last=pos(e);c.setPointerCapture(e.pointerId);pads[n].empty=false;document.getElementById('ph'+n).style.display='none'});
+  c.addEventListener('pointerdown',e=>{drawing=true;last=pos(e);c.setPointerCapture(e.pointerId);pads[n].empty=false;document.getElementById('ph'+n).style.display='none';c.closest('.sigwrap').classList.remove('bad')});
   c.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e),x=pads[n].x;x.beginPath();x.moveTo(last.x,last.y);x.lineTo(p.x,p.y);x.stroke();last=p});
   ['pointerup','pointercancel','pointerleave'].forEach(t=>c.addEventListener(t,()=>drawing=false));
 }
@@ -399,14 +473,27 @@ let pdfBlob=null,pdfName='';
 async function sha256(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 
 async function finish(){
-  const D=data(),miss=[];
+  const D=data(),miss=[],bad=[];
+  document.querySelectorAll('.bad').forEach(clearBad);
   const lab={name:'상호',ceo:'대표자 성명',tel:'연락처',bizno:'사업자등록번호',addr:'주소',bank:'출금 은행',holder:'예금주',acct:'계좌번호',holderId:'예금주 생년월일',holderTel:'예금주 휴대전화'};
-  Object.keys(lab).forEach(k=>{if(!D[k])miss.push(lab[k])});
+  Object.keys(lab).forEach(k=>{
+    const el=document.getElementById('c_'+k);
+    if(!D[k]){miss.push(lab[k]);markBad(el,'입력해 주세요.');bad.push(el);return}
+    if(RULES[k]){const m=RULES[k](D[k]);if(m){miss.push(lab[k]+' 형식');markBad(el,m);bad.push(el)}}
+  });
   const cks=['ck_contract','ck_p1','ck_p2','ck_p3','ck_c1','ck_c2','ck_c3','ck_sig'].filter(i=>!document.getElementById(i).checked);
-  if(pads[1].empty)miss.push('신청인 서명');
-  if(D.diff&&pads[2].empty)miss.push('예금주 서명');
+  cks.forEach(i=>{const c=document.getElementById(i).closest('.chk');c.classList.add('bad');bad.push(c)});
   if(cks.length)miss.push('필수 동의 항목 '+cks.length+'개');
-  if(miss.length){err.textContent='다음 항목을 확인해 주세요: '+miss.join(', ');err.style.display='block';return}
+  if(pads[1].empty){miss.push('신청인 서명');const w=document.getElementById('sig1').closest('.sigwrap');w.classList.add('bad');bad.push(w)}
+  if(D.diff&&pads[2].empty){miss.push('예금주 서명');const w=document.getElementById('sig2').closest('.sigwrap');w.classList.add('bad');bad.push(w)}
+  if(miss.length){
+    err.textContent='다음 항목을 확인해 주세요: '+miss.join(', ');err.style.display='block';
+    // 화면 순서상 가장 위에 있는 칸으로 이동
+    bad.sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
+    bad[0].scrollIntoView({behavior:'smooth',block:'center'});
+    if(bad[0].focus&&bad[0].tagName!=='DIV')setTimeout(()=>bad[0].focus({preventScroll:true}),400);
+    return;
+  }
   err.style.display='none';btnMake.disabled=true;btnMake.textContent='PDF 만드는 중…';
 
   const sig1=trimSig(1),sig2=D.diff?trimSig(2):null;
@@ -419,7 +506,6 @@ async function finish(){
   printArea.innerHTML=`
 <div class="paper" id="pdfRoot">
   <h3>기 장 대 리 계 약 서</h3>${contractBody(D)}
-  <p class="center" style="margin-top:14px">위의 사실을 증명하기 위하여 본 계약서를 2부 작성하여 갑과 을이 각각 1부씩 소지하기로 한다.</p>
   <p class="right">${Y}년 ${M}월 ${Dd}일</p>
   <table>
    <tr><th>"갑"</th><td>상호 : ${esc(D.name)}　　사업자(법인 또는 주민)등록번호 : ${esc(D.bizno)}<br>주소 : ${esc(D.addr)}<br><div class="sigline">대표자 성명 : ${esc(D.ceo)}　(서명) ${S}</div></td></tr>
@@ -429,6 +515,7 @@ async function finish(){
   <div class="pb"></div>
   <h3 style="font-size:16px;letter-spacing:1px">개인(세무ㆍ회계)정보 수집ㆍ이용ㆍ제공 동의서(수임 계약시)</h3>
   ${privacyBody(D)}
+  <p class="small">※ 본 동의서를 전자문서로 작성한 경우, 동의인은 전자서명이 서명 또는 날인과 같은 효력을 가짐에 동의합니다.</p>
   <p class="right">${Y}년 ${M}월 ${Dd}일</p>
   <div class="sigline" style="justify-content:flex-end">동의인　상호 : ${esc(D.name)}　대표자 성명 : ${esc(D.ceo)}　(서명) ${S}</div>
   <p class="center" style="margin-top:10px">가인세무회계 이상문 세무사 사무소 귀중</p>
@@ -437,6 +524,7 @@ async function finish(){
   <h3 style="font-size:17px;letter-spacing:2px">효성 CMS 자동이체신청서</h3>
   <p class="right small">금융기관 및 결제대행사(효성에프엠에스㈜) 제출용</p>
   ${cmsBody(D)}
+  <p class="small">※ 본 신청서를 전자문서로 작성한 경우, 신청인(및 결제인)은 전자서명이 서명 또는 인감과 같은 효력을 가짐에 동의합니다.</p>
   <p class="right">${Y}년 ${M}월 ${Dd}일</p>
   <div class="sigline" style="justify-content:flex-end">신청인 : ${esc(D.ceo)}　(서명) ${S}</div>
   ${D.diff?`<div class="sigline" style="justify-content:flex-end">(신청인과 결제인이 다를 경우) 결제인 : ${esc(D.holder)}　(서명) <img class="sigimg" src="${sig2}"></div>`:''}
@@ -449,12 +537,12 @@ async function finish(){
    <tr><th>서명자</th><td>${esc(D.ceo)} (${esc(D.name)}) · ${esc(D.tel)}</td></tr>
    ${D.diff?`<tr><th>결제인(예금주)</th><td>${esc(D.holder)} · ${esc(D.holderTel)}</td></tr>`:''}
    <tr><th>서명 문서</th><td>1. 기장대리계약서　2. 개인(세무ㆍ회계)정보 수집ㆍ이용ㆍ제공 동의서　3. 효성 CMS 자동이체신청서</td></tr>
-   <tr><th>동의 내역</th><td>계약서 내용 동의 ■ / 개인정보 수집ㆍ이용 ■ / 제3자 제공 ■ / 설명 이해 ■ / CMS 개인정보 수집ㆍ이용 ■ / CMS 제3자 제공 ■ / 자동이체 신청 ■ / 전자서명 사용 동의 ■</td></tr>
+   <tr><th>동의 내역<br>(서명자가 체크한 문구)</th><td>■ 기장대리계약서의 내용(보수 및 자동이체 결제 포함)을 확인하였으며 이에 동의합니다.<br>■ 개인(세무·회계)정보 수집·이용에 동의합니다.<br>■ 개인(세무·회계)정보 제3자 제공에 동의합니다.<br>■ 개인정보 수집·이용·제공에 관한 설명을 읽었으며 내용을 이해하였습니다.<br>■ 자동이체를 위한 개인정보 수집 및 이용에 동의합니다.<br>■ 개인정보 제3자(효성에프엠에스㈜, 금융기관 등) 제공에 동의합니다.<br>■ 위 계좌에서 매월 수수료가 출금되는 효성CMS 자동이체를 신청합니다.<br>■ 위 서명을 세 문서에 사용하는 데 동의하며, 전자적으로 서명한 문서가 서면 서명과 같은 효력을 가짐에 동의합니다.</td></tr>
    <tr><th>보수 조건</th><td>월 ${won(P.fee)}원(VAT 별도), 계약 시작일 ${P.start}</td></tr>
    <tr><th>기기 정보</th><td class="small">${esc(navigator.userAgent)}</td></tr>
    <tr><th>내용 해시 (SHA-256)</th><td class="small" style="word-break:break-all">${hash}</td></tr>
   </table>
-  <p class="small">위 해시값은 서명 시점의 입력 내용과 계약 조건으로 계산한 값으로, 문서 내용이 바뀌었는지 확인하는 데 쓰입니다.</p>
+  <p class="small">위 해시값은 서명 시점의 입력 내용과 계약 조건으로 계산한 값입니다.</p>
 </div>`;
 
   try{
