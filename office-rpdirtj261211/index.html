@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>가인세무회계 · 사무소용 링크 만들기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--navy:#1f3a5f;--blue:#2d6cdf;--line:#dde2ea;--bg:#f4f6f9;--txt:#1d2430;--sub:#5b6575;--red:#d23c3c}
+*{box-sizing:border-box}
+body{margin:0;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.55}
+header{background:var(--navy);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:18px}
+header p{margin:4px 0 0;font-size:13px;opacity:.8}
+main{max-width:640px;margin:0 auto;padding:16px 14px 120px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.num{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;align-items:center;justify-content:center}
+label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+label.f b{color:var(--red);font-weight:600}
+input[type=text],input[type=tel],input[type=date],input[type=number],select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);border-color:transparent}
+input.pre,select.pre{background:#f3f7ff}
+.bad{border:2px solid var(--red)!important;background:#fff6f6!important}
+.chk.bad{background:#fff6f6}
+.sigwrap.bad{border-color:var(--red)}
+.ferr{color:var(--red);font-size:13px;font-weight:600;margin-top:4px}
+.prenote{margin:0 0 6px;padding:10px 12px;border-radius:8px;background:#fdecec;color:var(--red);font-size:15.5px;font-weight:700;line-height:1.5}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.doc{border:1px solid var(--line);border-radius:8px;max-height:260px;overflow:auto;padding:12px 14px;font-size:13px;background:#fbfcfd}
+.doc.open{max-height:none}
+.more{background:none;border:none;color:var(--blue);font:inherit;font-size:13px;padding:6px 0;cursor:pointer}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:8px;margin-top:10px;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:1px;flex:none}
+.chk.req span::after{content:" (필수)";color:var(--red);font-size:12px}
+.summary{background:#eef3fb;border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:10px}
+.summary div{display:flex;justify-content:space-between}
+.sigwrap{position:relative;border:2px dashed #b8c2d1;border-radius:10px;background:#fff;touch-action:none}
+.sigwrap canvas{display:block;width:100%;height:180px}
+.sigwrap .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#b0b8c5;pointer-events:none;font-size:15px}
+.btn{display:block;width:100%;padding:15px;border:none;border-radius:10px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.btn.pri{background:var(--blue);color:#fff}.btn.pri:disabled{background:#a9bde3}
+.btn.sec{background:#e8ecf2;color:var(--txt);margin-top:8px}
+.btn.sm{display:inline-block;width:auto;padding:6px 12px;font-size:13px;font-weight:600}
+.hint{font-size:12px;color:var(--sub);margin-top:6px}
+.err{color:var(--red);font-size:13px;margin-top:8px;display:none}
+.done{text-align:center}
+.done .ok{font-size:44px}
+
+.linkbox{word-break:break-all;background:#f4f6f9;border-radius:8px;padding:10px;font-size:12px;margin-top:10px}
+.doc h3{text-align:center;font-size:15px;margin:4px 0 10px;letter-spacing:4px}
+.doc p,.paper p{margin:4px 0}
+.ind{padding-left:1em;text-indent:-1em}
+/* A4 출력용 */
+#printArea{position:fixed;left:0;top:0;z-index:-1;pointer-events:none}
+#measure{position:fixed;left:0;top:0;z-index:-2;visibility:hidden}
+.page{width:794px;height:1123px;overflow:hidden}
+.paper{width:794px;padding:48px 56px;background:#fff;color:#000;font-size:12px;line-height:1.6;font-family:Pretendard,"Malgun Gothic",sans-serif}
+.paper h3{text-align:center;font-size:20px;letter-spacing:8px;margin:0 0 18px}
+.paper h4{font-size:12.5px;margin:10px 0 2px}
+.paper table{width:100%;border-collapse:collapse;margin:6px 0}
+.paper td,.paper th{border:1px solid #444;padding:3px 6px;vertical-align:top;font-size:11px;line-height:1.5}
+.paper th{background:#f0f0f0;width:22%;text-align:center;font-weight:600}
+.paper .sigline{display:flex;align-items:center;gap:8px}
+.paper .sigimg{height:46px}
+.paper .right{text-align:right}
+.paper .center{text-align:center}
+.paper .small{font-size:10.5px}
+.pb{page-break-before:always}
+.v{font-weight:700;text-decoration:underline}
+</style>
+</head>
+<body>
+<header>
+  <h1>가인세무회계 · 사무소용</h1>
+  <p>수임 계약서류 전자서명 링크 만들기</p>
+</header>
+<main>
+
+<!-- ===== 사무소 비밀번호 ===== -->
+<section id="login" style="display:none">
+  <div class="card">
+    <h2>사무소 비밀번호</h2>
+    <p class="hint" style="margin-top:0">링크 만들기 화면은 사무소 직원만 쓸 수 있습니다. 한 번 넣으면 이 브라우저를 닫을 때까지 다시 묻지 않습니다.</p>
+    <input type="password" id="pw" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+    <div class="err" id="pwErr"></div>
+    <button class="btn pri" style="margin-top:12px" id="btnLogin" onclick="login()">확인</button>
+  </div>
+</section>
+<section id="checking"><div class="card done"><p>확인 중…</p></div></section>
+
+<!-- ===== 사무소용 링크 생성 ===== -->
+<section id="admin" style="display:none">
+  <div class="card">
+    <h2>사무소용 · 의뢰인 링크 만들기</h2>
+    <p class="hint" style="margin-top:0">의뢰인별 보수 조건을 넣고 링크를 만들어 카톡으로 보내세요. 의뢰인은 링크를 열어 정보 입력과 서명만 하면 됩니다.</p>
+    <label class="f">보낼 서류 <b>*</b></label>
+    <select id="a_mode" onchange="adminMode()">
+      <option value="full">신규 수임 — 계약서 · 개인정보 동의서 · 자동이체 신청서</option>
+      <option value="cms">자동이체 신청서만 (계좌 변경 · 재신청)</option>
+    </select>
+    <div id="a_kindBox" style="display:none">
+      <label class="f">신청 구분 <b>*</b></label>
+      <select id="a_kind"><option>변경</option><option>신규</option></select>
+      <p class="hint">계좌·예금주를 바꾸는 경우 '변경', 자동이체를 처음 다시 등록하는 경우 '신규'</p>
+    </div>
+    <label class="f">자동이체 결제수단 <b>*</b></label>
+    <select id="a_pay" onchange="adminPay()">
+      <option value="bank">계좌 자동이체 (CMS)</option>
+      <option value="card">신용카드 자동결제</option>
+    </select>
+    <p class="hint" style="margin:8px 0 0">아는 정보는 미리 넣어주세요. 비워두면 의뢰인이 직접 입력합니다. (의뢰인 화면에서 수정 가능)</p>
+    <label class="f">의뢰인 상호</label><input type="text" id="a_name" placeholder="예) OO식당">
+    <div class="row">
+      <div><label class="f">대표자 성명</label><input type="text" id="a_ceo"></div>
+      <div><label class="f">대표자 연락처</label><input type="tel" id="a_tel" placeholder="010-0000-0000"></div>
+    </div>
+    <label class="f">사업자등록번호 (법인등록번호 또는 생년월일)</label><input type="text" id="a_bizno" placeholder="000-00-00000">
+    <label class="f">사업장 주소</label><input type="text" id="a_addr">
+    <p class="hint" style="margin:14px 0 0;font-weight:600;color:var(--txt)" id="a_payTitle">자동이체 정보 (통장사본을 받은 경우)</p>
+    <div id="a_bankBox">
+      <div class="row">
+        <div><label class="f">출금 은행</label><select id="a_bank"><option value="">선택 안 함</option></select></div>
+        <div><label class="f">예금주</label><input type="text" id="a_holder"></div>
+      </div>
+      <label class="f">출금 계좌번호</label><input type="text" id="a_acct" inputmode="numeric">
+    </div>
+    <div id="a_cardBox" style="display:none">
+      <div class="row">
+        <div><label class="f">카드사</label><select id="a_card"><option value="">선택 안 함</option></select></div>
+        <div><label class="f">카드 소유자</label><input type="text" id="a_cardHolder"></div>
+      </div>
+      <p class="hint">카드번호와 유효기간은 보안을 위해 의뢰인이 직접 입력합니다.</p>
+    </div>
+    <div class="row">
+      <div><label class="f" id="a_lbHolderId">예금주 생년월일 / 사업자번호</label><input type="text" id="a_holderId"></div>
+      <div><label class="f" id="a_lbHolderTel">예금주 휴대전화</label><input type="tel" id="a_holderTel"></div>
+    </div>
+    <label class="f" id="a_lbRel">신청인과 예금주의 관계</label>
+    <select id="a_rel"><option value="">선택 안 함</option><option>본인</option><option>대표자</option><option>법인</option><option>가족</option><option>기타</option></select>
+    <div id="a_contractBox">
+    <div class="row">
+      <div><label class="f">월 기장보수 (원, VAT 별도) <b>*</b></label><input type="number" id="a_fee" placeholder="150000"></div>
+      <div><label class="f">계약 시작일 <b>*</b></label><input type="date" id="a_start"></div>
+    </div>
+    <label class="f">특약사항 (없으면 비워두세요)</label><textarea id="a_special" rows="2" placeholder="공란"></textarea>
+    </div>
+    <label class="f">링크 유효기간 <b>*</b></label>
+    <select id="a_days"><option value="7">7일</option><option value="14" selected>14일</option><option value="30">30일</option></select>
+    <p class="hint">기간이 지나면 의뢰인이 링크를 열어도 "유효기간이 지났습니다"만 보입니다.</p>
+    <button class="btn pri" style="margin-top:14px" id="btnLink" onclick="makeLink()">링크 만들기</button>
+    <div id="linkOut" style="display:none">
+      <div class="linkbox" id="linkText"></div>
+      <p class="hint" id="linkExp"></p>
+      <button class="btn sec" onclick="copyLink()">링크 복사</button>
+      <button class="btn sec" onclick="openLink()">의뢰인 화면 미리보기</button>
+    </div>
+  </div>
+  <button class="btn sec" onclick="logout()">로그아웃</button>
+</section>
+
+
+</main>
+<script>
+/* ================= 사무소용 · 의뢰인 링크 만들기 =================
+   이 페이지의 코드는 누구나 볼 수 있지만, 비밀번호 확인과 링크 도장은
+   Netlify 서버 기능(sign-api)에서만 하므로 비밀번호 없이는 링크를 만들 수 없습니다. */
+const OFFICE = {
+  name:"가인세무회계", tax:"이상문", bizno:"215-09-58261",
+  addr:"서울시 성동구 성수이로 118 성수아카데미타워 1613호",
+  bank:"국민은행 929001-01-358307 이상문(가인세무회계)"
+};
+const BANKS=["국민","우리","신한","농협","하나","SC제일","기업","씨티","산업","새마을금고","부산","대구","경남","광주","전북","제주","수협","신협","우체국","카카오뱅크","케이뱅크","토스뱅크"];
+
+const bankLabel=b=>b+(/(금고|신협|우체국|뱅크)$/.test(b)?'':'은행');
+const CARDS=["BC카드","KB국민카드","삼성카드","신한카드","현대카드","롯데카드","하나카드","우리카드","NH농협카드","기타"];
+function fillCards(sel){CARDS.forEach(c=>{const o=document.createElement('option');o.textContent=c;sel.appendChild(o)})}
+function fillBanks(sel){BANKS.forEach(b=>{const o=document.createElement('option');o.textContent=bankLabel(b);sel.appendChild(o)})}
+function b64e(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function sha256(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+
+/* ================= 서버 연결 ================= */
+const SIGN_API='/.netlify/functions/sign-api';
+async function api(body){
+  const r=await fetch(SIGN_API,{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  let j={};try{j=await r.json()}catch(e){}
+  j.status=r.status;return j;
+}
+function showLogin(){checking.style.display='none';admin.style.display='none';login_.style.display='block';pw.value='';setTimeout(()=>pw.focus(),50)}
+function showAdmin(){checking.style.display='none';login_.style.display='none';admin.style.display='block'}
+const login_=document.getElementById('login');
+async function login(){
+  pwErr.style.display='none';if(!pw.value){pwErr.textContent='비밀번호를 넣어 주세요.';pwErr.style.display='block';return}
+  btnLogin.disabled=true;btnLogin.textContent='확인 중…';
+  try{const j=await api({action:'login',password:pw.value});
+    if(j.ok){pw.value='';showAdmin();return}
+    pwErr.textContent=j.error||'비밀번호를 확인하지 못했습니다.';pwErr.style.display='block';
+  }catch(e){pwErr.textContent='서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.';pwErr.style.display='block'}
+  finally{btnLogin.disabled=false;btnLogin.textContent='확인'}
+}
+async function logout(){try{await api({action:'logout'})}catch(e){}showLogin()}
+
+function adminPay(){const c=a_pay.value==='card';a_bankBox.style.display=c?'none':'block';a_cardBox.style.display=c?'block':'none';
+  a_payTitle.textContent=c?'카드 자동결제 정보 (카드사·소유자를 아는 경우)':'자동이체 정보 (통장사본을 받은 경우)';
+  a_lbHolderId.textContent=c?'카드 소유자 생년월일 (법인카드는 사업자번호)':'예금주 생년월일 / 사업자번호';
+  a_lbHolderTel.textContent=c?'카드 소유자 휴대전화':'예금주 휴대전화';a_lbRel.textContent=c?'신청인과 카드 소유자의 관계':'신청인과 예금주의 관계'}
+function adminMode(){const c=a_mode.value==='cms';a_kindBox.style.display=c?'block':'none';a_contractBox.style.display=c?'none':'block'}
+async function makeLink(){
+  const o={name:a_name.value.trim(),ceo:a_ceo.value.trim(),tel:a_tel.value.trim(),bizno:a_bizno.value.trim(),addr:a_addr.value.trim(),
+    bank:a_bank.value,holder:a_holder.value.trim(),acct:a_acct.value.trim(),holderId:a_holderId.value.trim(),holderTel:a_holderTel.value.trim(),rel:a_rel.value,
+    fee:a_fee.value.trim(),start:a_start.value,special:a_special.value.trim()};
+  if(a_pay.value==='card'){o.pay='card';o.card=a_card.value;o.cardHolder=a_cardHolder.value.trim();delete o.bank;delete o.acct;delete o.holder}
+  Object.keys(o).forEach(k=>{if(!o[k])delete o[k]});
+  if(a_mode.value==='cms'){o.mode='cms';o.kind=a_kind.value;delete o.fee;delete o.start;delete o.special}
+  Object.keys(o).forEach(k=>{if(!o[k])delete o[k]});
+  document.querySelectorAll('#admin .bad').forEach(clearBad);
+  const abad=[];
+  if(!o.mode){if(!o.fee){markBad(a_fee,'입력해 주세요.');abad.push(a_fee)}
+  if(!o.start){markBad(a_start,'입력해 주세요.');abad.push(a_start)}}
+  Object.keys(RULES).forEach(k=>{if(o[k]){const m=RULES[k](o[k]);if(m){const el=document.getElementById('a_'+k);markBad(el,m);abad.push(el)}}});
+  if(abad.length){abad.sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);abad[0].scrollIntoView({behavior:'smooth',block:'center'});linkOut.style.display='none';return}
+  const cstr=b64e(o);
+  btnLink.disabled=true;btnLink.textContent='링크 만드는 중…';linkOut.style.display='none';
+  try{
+    const j=await api({action:'stamp',hash:await sha256(cstr),days:Number(a_days.value)});
+    if(j.status===401){alert('비밀번호 확인이 풀렸습니다. 다시 넣어 주세요.');showLogin();return}
+    if(!j.ok)throw new Error(j.error||'링크를 만들지 못했습니다.');
+    const url=location.origin+'/sign/#c='+cstr+'&e='+j.exp+'&s='+j.sig;
+    linkText.textContent=url;window._link=url;
+    linkExp.textContent='유효기간: '+new Date(j.exp).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'long',timeStyle:'short'})+'까지';
+    linkOut.style.display='block';
+  }catch(e){alert('링크를 만들지 못했습니다. 인터넷 연결을 확인해 주세요.\n('+e.message+')')}
+  finally{btnLink.disabled=false;btnLink.textContent='링크 만들기'}
+}
+function copyLink(){navigator.clipboard.writeText(window._link).then(()=>alert('복사되었습니다. 카톡에 붙여넣어 보내세요.'))}
+function openLink(){window.open(window._link,'_blank')}
+
+
+/* ================= 입력 형식 검증 ================= */
+const digits=v=>String(v||'').replace(/\D/g,'');
+function validDate(d){ // YYMMDD 또는 YYYYMMDD
+  let y,m,dd;
+  if(d.length===6){y=+d.slice(0,2);y+=y>(new Date().getFullYear()%100)?1900:2000;m=+d.slice(2,4);dd=+d.slice(4,6)}
+  else if(d.length===8){y=+d.slice(0,4);m=+d.slice(4,6);dd=+d.slice(6,8);if(y<1900||y>new Date().getFullYear())return false}
+  else return false;
+  const t=new Date(y,m-1,dd);return t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===dd;
+}
+function validBizNo(d){ // 사업자등록번호 10자리 검증번호
+  if(!/^\d{10}$/.test(d))return false;
+  const w=[1,3,7,1,3,7,1,3,5];let sum=0;
+  for(let i=0;i<9;i++)sum+=(+d[i])*w[i];
+  sum+=Math.floor((+d[8])*5/10);
+  return (10-sum%10)%10===+d[9];
+}
+function validCorpNo(d){ // 법인등록번호 13자리 검증번호
+  if(!/^\d{13}$/.test(d))return false;
+  let sum=0;for(let i=0;i<12;i++)sum+=(+d[i])*(i%2?2:1);
+  return (10-sum%10)%10===+d[12];
+}
+// 사업자번호/법인번호/생년월일 겸용 칸
+function checkId(v){
+  const d=digits(v);
+  if(d.length===10)return validBizNo(d)?'':'사업자등록번호가 올바르지 않습니다. 숫자를 다시 확인해 주세요.';
+  if(d.length===13)return validCorpNo(d)?'':'법인등록번호가 올바르지 않습니다. 숫자를 다시 확인해 주세요.';
+  if(d.length===6||d.length===8)return validDate(d)?'':'생년월일이 올바르지 않습니다. (예: 800101 또는 19800101)';
+  return '사업자등록번호(10자리), 법인등록번호(13자리) 또는 생년월일(6자리)로 입력해 주세요.';
+}
+function checkTel(v){const d=digits(v);return /^0\d{8,10}$/.test(d)?'':'전화번호 형식이 올바르지 않습니다.'}
+function checkMobile(v){const d=digits(v);return /^01[016789]\d{7,8}$/.test(d)?'':'휴대전화 번호 형식이 올바르지 않습니다. (예: 010-1234-5678)'}
+function checkAcct(v){const d=digits(v);if(/[^\d\s-]/.test(v))return '계좌번호는 숫자와 - 만 입력해 주세요.';return d.length>=10&&d.length<=16?'':'계좌번호 자리수를 확인해 주세요. (보통 10~16자리)'}
+function checkCard(v){const d=digits(v);if(/[^\d\s-]/.test(v)||d.length<14||d.length>16)return '카드번호 자리수를 확인해 주세요. (보통 16자리)';
+  let sum=0;for(let i=0;i<d.length;i++){let n=+d[d.length-1-i];if(i%2){n*=2;if(n>9)n-=9}sum+=n}
+  return sum%10===0?'':'카드번호가 올바르지 않습니다. 숫자를 다시 확인해 주세요.'}
+function checkExp(v){const d=digits(v);if(d.length!==4)return '유효기간을 MM/YY 형식으로 입력해 주세요. (예: 08/29)';
+  const m=+d.slice(0,2),y=2000+ +d.slice(2);if(m<1||m>12)return '유효기간의 월(MM)을 확인해 주세요.';
+  const now=new Date();if(y<now.getFullYear()||(y===now.getFullYear()&&m<now.getMonth()+1))return '유효기간이 지난 카드입니다.';return ''}
+const RULES={bizno:checkId,holderId:checkId,tel:checkTel,holderTel:checkMobile,acct:checkAcct,cardNo:checkCard,cardExp:checkExp};
+
+function markBad(el,msg){
+  el.classList.add('bad');
+  const box=el.closest('.chk')?null:el;
+  if(msg&&box){let m=box.nextElementSibling;if(!m||!m.classList.contains('ferr')){m=document.createElement('div');m.className='ferr';box.after(m)}m.textContent=msg}
+}
+function clearBad(el){el.classList.remove('bad');const m=el.nextElementSibling;if(m&&m.classList.contains('ferr'))m.remove()}
+document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('bad'))clearBad(e.target)});
+document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('.chk');if(c&&e.target.checked)c.classList.remove('bad')});
+
+
+/* ================= 시작 ================= */
+{const t=new Date();a_start.value=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;fillBanks(a_bank);fillCards(a_card)}
+api({action:'status'}).then(j=>j.ok?showAdmin():showLogin()).catch(()=>showLogin());
+</script>
+</body>
+</html>

@@ -48,8 +48,7 @@ input.pre,select.pre{background:#f3f7ff}
 .err{color:var(--red);font-size:13px;margin-top:8px;display:none}
 .done{text-align:center}
 .done .ok{font-size:44px}
-#admin{display:none}
-.linkbox{word-break:break-all;background:#f4f6f9;border-radius:8px;padding:10px;font-size:12px;margin-top:10px}
+#client{display:none}
 .doc h3{text-align:center;font-size:15px;margin:4px 0 10px;letter-spacing:4px}
 .doc p,.paper p{margin:4px 0}
 .ind{padding-left:1em;text-indent:-1em}
@@ -79,70 +78,8 @@ input.pre,select.pre{background:#f3f7ff}
 </header>
 <main>
 
-<!-- ===== 사무소용 링크 생성 ===== -->
-<section id="admin">
-  <div class="card">
-    <h2>사무소용 · 의뢰인 링크 만들기</h2>
-    <p class="hint" style="margin-top:0">의뢰인별 보수 조건을 넣고 링크를 만들어 카톡으로 보내세요. 의뢰인은 링크를 열어 정보 입력과 서명만 하면 됩니다.</p>
-    <label class="f">보낼 서류 <b>*</b></label>
-    <select id="a_mode" onchange="adminMode()">
-      <option value="full">신규 수임 — 계약서 · 개인정보 동의서 · 자동이체 신청서</option>
-      <option value="cms">자동이체 신청서만 (계좌 변경 · 재신청)</option>
-    </select>
-    <div id="a_kindBox" style="display:none">
-      <label class="f">신청 구분 <b>*</b></label>
-      <select id="a_kind"><option>변경</option><option>신규</option></select>
-      <p class="hint">계좌·예금주를 바꾸는 경우 '변경', 자동이체를 처음 다시 등록하는 경우 '신규'</p>
-    </div>
-    <label class="f">자동이체 결제수단 <b>*</b></label>
-    <select id="a_pay" onchange="adminPay()">
-      <option value="bank">계좌 자동이체 (CMS)</option>
-      <option value="card">신용카드 자동결제</option>
-    </select>
-    <p class="hint" style="margin:8px 0 0">아는 정보는 미리 넣어주세요. 비워두면 의뢰인이 직접 입력합니다. (의뢰인 화면에서 수정 가능)</p>
-    <label class="f">의뢰인 상호</label><input type="text" id="a_name" placeholder="예) OO식당">
-    <div class="row">
-      <div><label class="f">대표자 성명</label><input type="text" id="a_ceo"></div>
-      <div><label class="f">대표자 연락처</label><input type="tel" id="a_tel" placeholder="010-0000-0000"></div>
-    </div>
-    <label class="f">사업자등록번호 (법인등록번호 또는 생년월일)</label><input type="text" id="a_bizno" placeholder="000-00-00000">
-    <label class="f">사업장 주소</label><input type="text" id="a_addr">
-    <p class="hint" style="margin:14px 0 0;font-weight:600;color:var(--txt)" id="a_payTitle">자동이체 정보 (통장사본을 받은 경우)</p>
-    <div id="a_bankBox">
-      <div class="row">
-        <div><label class="f">출금 은행</label><select id="a_bank"><option value="">선택 안 함</option></select></div>
-        <div><label class="f">예금주</label><input type="text" id="a_holder"></div>
-      </div>
-      <label class="f">출금 계좌번호</label><input type="text" id="a_acct" inputmode="numeric">
-    </div>
-    <div id="a_cardBox" style="display:none">
-      <div class="row">
-        <div><label class="f">카드사</label><select id="a_card"><option value="">선택 안 함</option></select></div>
-        <div><label class="f">카드 소유자</label><input type="text" id="a_cardHolder"></div>
-      </div>
-      <p class="hint">카드번호와 유효기간은 보안을 위해 의뢰인이 직접 입력합니다.</p>
-    </div>
-    <div class="row">
-      <div><label class="f" id="a_lbHolderId">예금주 생년월일 / 사업자번호</label><input type="text" id="a_holderId"></div>
-      <div><label class="f" id="a_lbHolderTel">예금주 휴대전화</label><input type="tel" id="a_holderTel"></div>
-    </div>
-    <label class="f" id="a_lbRel">신청인과 예금주의 관계</label>
-    <select id="a_rel"><option value="">선택 안 함</option><option>본인</option><option>대표자</option><option>법인</option><option>가족</option><option>기타</option></select>
-    <div id="a_contractBox">
-    <div class="row">
-      <div><label class="f">월 기장보수 (원, VAT 별도) <b>*</b></label><input type="number" id="a_fee" placeholder="150000"></div>
-      <div><label class="f">계약 시작일 <b>*</b></label><input type="date" id="a_start"></div>
-    </div>
-    <label class="f">특약사항 (없으면 비워두세요)</label><textarea id="a_special" rows="2" placeholder="공란"></textarea>
-    </div>
-    <button class="btn pri" style="margin-top:14px" onclick="makeLink()">링크 만들기</button>
-    <div id="linkOut" style="display:none">
-      <div class="linkbox" id="linkText"></div>
-      <button class="btn sec" onclick="copyLink()">링크 복사</button>
-      <button class="btn sec" onclick="openLink()">의뢰인 화면 미리보기</button>
-    </div>
-  </div>
-</section>
+<!-- ===== 링크 확인 안내 ===== -->
+<section id="gate" style="display:none"><div class="card done" id="gateBox"></div></section>
 
 <!-- ===== 의뢰인 작성 화면 ===== -->
 <section id="client">
@@ -274,7 +211,6 @@ const BANKS=["국민","우리","신한","농협","하나","SC제일","기업","�
 
 /* ================= 링크 파라미터 ================= */
 let P={mode:"full",kind:"",pay:"bank",card:"",cardHolder:"",name:"",ceo:"",tel:"",bizno:"",addr:"",fee:"",start:"",special:""};
-function b64e(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(escape(atob(s))))}
 const q=new URLSearchParams(location.hash.slice(1)).get('c')||new URLSearchParams(location.search).get('c');
 if(q){try{P=Object.assign(P,b64d(q))}catch(e){}}
@@ -282,38 +218,10 @@ const CMS=P.mode==='cms';
 const CARD=P.pay==='card';
 const isClient=!!(q&&(P.fee||CMS));
 addEventListener('hashchange',()=>location.reload()); // 같은 탭에서 링크를 열어도 의뢰인 화면으로 전환
-document.getElementById('admin').style.display=isClient?'none':'block';
-document.getElementById('client').style.display=isClient?'block':'none';
 const bankLabel=b=>b+(/(금고|신협|우체국|뱅크)$/.test(b)?'':'은행');
 const CARDS=["BC카드","KB국민카드","삼성카드","신한카드","현대카드","롯데카드","하나카드","우리카드","NH농협카드","기타"];
 function fillCards(sel){CARDS.forEach(c=>{const o=document.createElement('option');o.textContent=c;sel.appendChild(o)})}
 function fillBanks(sel){BANKS.forEach(b=>{const o=document.createElement('option');o.textContent=bankLabel(b);sel.appendChild(o)})}
-if(!isClient){const t=new Date();document.getElementById('a_start').value=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;fillBanks(a_bank);fillCards(a_card)}
-
-function adminPay(){const c=a_pay.value==='card';a_bankBox.style.display=c?'none':'block';a_cardBox.style.display=c?'block':'none';
-  a_payTitle.textContent=c?'카드 자동결제 정보 (카드사·소유자를 아는 경우)':'자동이체 정보 (통장사본을 받은 경우)';
-  a_lbHolderId.textContent=c?'카드 소유자 생년월일 (법인카드는 사업자번호)':'예금주 생년월일 / 사업자번호';
-  a_lbHolderTel.textContent=c?'카드 소유자 휴대전화':'예금주 휴대전화';a_lbRel.textContent=c?'신청인과 카드 소유자의 관계':'신청인과 예금주의 관계'}
-function adminMode(){const c=a_mode.value==='cms';a_kindBox.style.display=c?'block':'none';a_contractBox.style.display=c?'none':'block'}
-function makeLink(){
-  const o={name:a_name.value.trim(),ceo:a_ceo.value.trim(),tel:a_tel.value.trim(),bizno:a_bizno.value.trim(),addr:a_addr.value.trim(),
-    bank:a_bank.value,holder:a_holder.value.trim(),acct:a_acct.value.trim(),holderId:a_holderId.value.trim(),holderTel:a_holderTel.value.trim(),rel:a_rel.value,
-    fee:a_fee.value.trim(),start:a_start.value,special:a_special.value.trim()};
-  if(a_pay.value==='card'){o.pay='card';o.card=a_card.value;o.cardHolder=a_cardHolder.value.trim();delete o.bank;delete o.acct;delete o.holder}
-  Object.keys(o).forEach(k=>{if(!o[k])delete o[k]});
-  if(a_mode.value==='cms'){o.mode='cms';o.kind=a_kind.value;delete o.fee;delete o.start;delete o.special}
-  Object.keys(o).forEach(k=>{if(!o[k])delete o[k]});
-  document.querySelectorAll('#admin .bad').forEach(clearBad);
-  const abad=[];
-  if(!o.mode){if(!o.fee){markBad(a_fee,'입력해 주세요.');abad.push(a_fee)}
-  if(!o.start){markBad(a_start,'입력해 주세요.');abad.push(a_start)}}
-  Object.keys(RULES).forEach(k=>{if(o[k]){const m=RULES[k](o[k]);if(m){const el=document.getElementById('a_'+k);markBad(el,m);abad.push(el)}}});
-  if(abad.length){abad.sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);abad[0].scrollIntoView({behavior:'smooth',block:'center'});linkOut.style.display='none';return}
-  const url=location.href.split(/[?#]/)[0]+'#c='+b64e(o);
-  linkText.textContent=url;linkOut.style.display='block';window._link=url;
-}
-function copyLink(){navigator.clipboard.writeText(window._link).then(()=>alert('복사되었습니다. 카톡에 붙여넣어 보내세요.'))}
-function openLink(){window.open(window._link,'_blank')}
 
 /* ================= 문서 내용 ================= */
 const won=n=>Number(n||0).toLocaleString('ko-KR');
@@ -393,7 +301,7 @@ function privacyBody(D){
 </table>
 <h4>2. 제공에 관한 사항 — 동의여부: ${D.p2?'■ 동의함 □ 동의안함':'□ 동의함 □ 동의안함'}</h4>
 <table>
-<tr><th>제공받는 자</th><td>￭ 국세청 등 위임 사무와 직접 관련된 관공서 및 지자체, 공공기관 등<br>￭ 세무사법(제18조)에 의해 설립된 한국세무사회<br>￭ 수탁업체 및 제휴업체 등에 대한 제공<br>　• 당사와 수임사무 처리를 위해 제휴중인 회사 【 CMS-한길TIS, 기타( 신용정보회사 ) 】<br>　• 당사가 사용중인 세무회계프로그램의 유지보수 회사 【 세무사랑 】<br>※ 수탁업체 및 제휴업체 등에게 개인(세무ㆍ회계)정보를 제공할 경우 업무수행에 필요한 최소한의 필요 정보만을 제공합니다.</td></tr>
+<tr><th>제공받는 자</th><td>￭ 국세청 등 위임 사무와 직접 관련된 관공서 및 지자체, 공공기관 등<br>￭ 세무사법(제18조)에 의해 설립된 한국세무사회<br>￭ 수탁업체 및 제휴업체 등에 대한 제공<br>　• 당사와 수임사무 처리를 위해 제휴중인 회사 【 효성CMS(효성에프엠에스㈜), 기타( 신용정보회사 ) 】<br>　• 당사가 사용중인 세무회계프로그램의 유지보수 회사 【 세무사랑 】<br>※ 수탁업체 및 제휴업체 등에게 개인(세무ㆍ회계)정보를 제공할 경우 업무수행에 필요한 최소한의 필요 정보만을 제공합니다.</td></tr>
 <tr><th>제공받는 자의 이용 목적</th><td>￭ 국세청 등 위임 업무 관련 관공서 및 공공기관 : 세무신고 및 수임업무 이행<br>￭ 한국세무사회 : 정보집중기관으로 본 세무사의 감리업무 적격심사 및 실적회비 환산 등의 판단 자료로 활용<br>￭ 수탁업체 및 제휴업체 : 수임 업무의 설정ㆍ유지ㆍ이행ㆍ관리 등에 필요한 경우로서 위탁 및 제휴한 업무의 수행</td></tr>
 <tr><th>제공할 개인정보 (세무ㆍ회계)</th><td>￭ 국세청 등 위임 업무 관련 관공서 및 공공기관 : 개인식별정보, 세무ㆍ회계정보<br>￭ 한국세무사회 : 개인식별정보, 세무ㆍ회계정보, 세무사의 보수액 및 수임금액<br>￭ 수탁업체 및 제휴 업체 등 : 수집ㆍ이용에 동의한 정보 중 위탁 및 제휴업무 목적달성을 위해 필요한 정보에 한하며, 다른 목적에는 이용하지 않음</td></tr>
 <tr><th>보유ㆍ이용 기간</th><td>￭ 개인(세무ㆍ회계) 정보는 제공된 날로부터 동의 철회시 또는 제공된 목적을 달성할 때까지 보유ㆍ이용 됩니다. 동의 철회 또는 제공된 목적 달성 후에는 위에 기재된 이용목적과 관련된 감리, 실적회비 납부, 민원처리, 법령상 의무이행을 위하여 필요한 범위 내에서만 보유ㆍ이용됩니다.</td></tr>
@@ -448,7 +356,7 @@ function renderDocs(){
 function toggleDoc(id,b){const e=document.getElementById(id);e.classList.toggle('open');b.textContent=e.classList.contains('open')?'접기':'전체 펼치기'}
 function toggleDiff(){diffSig.style.display=ck_diff.checked?'block':'none';if(ck_diff.checked)setTimeout(()=>sizeCanvas(2),0)}
 
-if(isClient){
+function initClient(){
   fillBanks(c_bank);fillCards(c_card);
   if(P.ceo)c_holder.value=P.ceo;
   if(P.tel)c_holderTel.value=P.tel;
@@ -561,7 +469,7 @@ function trimSig(n){
   const o=document.createElement('canvas'),pad=10;o.width=r-l+pad*2;o.height=b-t+pad*2;
   o.getContext('2d').drawImage(c,l-pad,t-pad,o.width,o.height,0,0,o.width,o.height);return o.toDataURL('image/png');
 }
-if(isClient){sizeCanvas(1);bindPad(1);sizeCanvas(2);bindPad(2);
+function initPads(){sizeCanvas(1);bindPad(1);sizeCanvas(2);bindPad(2);
   let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;if(pads[1].empty)sizeCanvas(1);if(pads[2].empty)sizeCanvas(2)}})}
 
 /* ================= 완료 · PDF ================= */
@@ -695,6 +603,37 @@ async function sharePdf(){
   }else{downloadPdf();alert('이 기기는 바로 보내기를 지원하지 않아 PDF를 내려받았습니다. 카톡 대화방에서 파일로 첨부해 주세요.')}
 }
 function downloadPdf(){const a=document.createElement('a');a.href=URL.createObjectURL(pdfBlob);a.download=pdfName;a.click()}
+/* ================= 링크 확인 (사무소 도장 · 유효기간) =================
+   링크 내용(c=…)은 서버로 보내지 않고, 내용을 64자리로 줄인 해시값만 보내 확인합니다. */
+const SIGN_API='/.netlify/functions/sign-api';
+function gateMsg(icon,title,text){
+  gateBox.innerHTML=`<div class="ok">${icon}</div><h2 style="justify-content:center">${title}</h2><p>${text}</p>`;
+  gate.style.display='block';client.style.display='none';
+}
+async function checkLink(){
+  const hp=new URLSearchParams(location.hash.slice(1)),sp=new URLSearchParams(location.search);
+  const e=hp.get('e')||sp.get('e'),s=hp.get('s')||sp.get('s');
+  if(!e||!s)return{r:'bad'};
+  try{
+    const res=await fetch(SIGN_API,{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({action:'verify',hash:await sha256(q),exp:Number(e),sig:s})});
+    const j=await res.json();
+    if(j.valid)return{r:'ok',exp:j.exp};
+    return{r:j.reason==='expired'?'expired':'bad',exp:j.exp};
+  }catch(err){return{r:'error'}}
+}
+(async()=>{
+  if(!q){gateMsg('🔗','사무소에서 받은 링크로 접속해 주세요','가인세무회계에서 카카오톡 등으로 보내드린 링크를 눌러 열어 주세요.');return}
+  const BAD=['⚠️','유효하지 않은 링크입니다','링크 주소가 바뀌었거나 사무소에서 만든 링크가 아닙니다.<br>가인세무회계에 새 링크를 요청해 주세요.'];
+  if(!isClient){gateMsg(...BAD);return}
+  gateMsg('⏳','링크를 확인하고 있습니다','잠시만 기다려 주세요.');
+  const {r,exp}=await checkLink();
+  if(r==='ok'){gate.style.display='none';client.style.display='block';initClient();initPads();return}
+  if(r==='expired'){const d=new Date(exp).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'});
+    gateMsg('⌛','링크 유효기간이 지났습니다',`이 링크는 ${d}까지 쓸 수 있었습니다.<br>가인세무회계에 새 링크를 요청해 주세요.`);return}
+  if(r==='error'){gateMsg('📶','링크를 확인하지 못했습니다','인터넷 연결을 확인하신 뒤 링크를 다시 열어 주세요.<br>계속 안 되면 가인세무회계에 알려 주세요.');return}
+  gateMsg(...BAD);
+})();
 </script>
 </body>
 </html>
